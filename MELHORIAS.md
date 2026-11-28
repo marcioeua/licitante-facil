@@ -2,6 +2,10 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 28/11/2026 (rodada diária, 19h43)
+- **"Salvar como alerta" leva o filtro Produtos ou serviços:** em Oportunidades, o alerta criado pelo botão já sai com "Só produtos" ou "Só serviços", conforme o filtro escolhido.
+- **Busca Pregão no Chat (Claude/ChatGPT):** dá para pedir só produtos ou só serviços (ex.: "serviços de limpeza em MG" ou "só compras de material de limpeza").
+
 ## 27/11/2026 (rodada diária, 19h43)
 - **Alertas com "Produtos ou serviços":** cada alerta pode ser "Só produtos" ou "Só serviços" (botões na janela do alerta, com a prévia atualizando na hora). Vale para o resumo do alerta e para o Agente Prospector: quem só vende produtos não recebe serviços de limpeza na triagem, por exemplo.
 

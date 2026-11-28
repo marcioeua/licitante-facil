@@ -99,3 +99,19 @@ test('site fora dos buscadores: cabeçalho noindex em todas as respostas', async
     assert.equal((await app.inject({ method: 'GET', url })).headers['x-robots-tag'], 'noindex, nofollow, noarchive', url);
   }
 });
+
+test('conector: buscar_licitacoes aceita tipo produto ou serviço', async () => {
+  const { FERRAMENTAS } = await import('../src/services/conector.js');
+  const { openDatabase } = await import('../src/db/index.js');
+  const { upsertOportunidades, mapContratacao } = await import('../src/services/pncp.js');
+  const db = openDatabase(':memory:');
+  const op = (n, objeto) => ({ numeroControlePNCP: `11222333000181-1-00000${n}/2099`, objetoCompra: objeto, modalidadeId: 6, modalidadeNome: 'Pregão - Eletrônico',
+    anoCompra: 2099, sequencialCompra: n, srp: false, dataPublicacaoPncp: '2099-01-01T08:00:00', dataEncerramentoProposta: '2099-02-01T09:00:00',
+    valorTotalEstimado: 1000, orgaoEntidade: { cnpj: '11222333000181', razaoSocial: 'P' }, unidadeOrgao: { ufSigla: 'SP', municipioNome: 'Campinas' } });
+  upsertOportunidades(db, [op(1, 'Aquisição de material de limpeza'), op(2, 'Prestação de serviços de limpeza predial')].map(mapContratacao));
+  const buscar = FERRAMENTAS.buscar_licitacoes;
+  const args = buscar.args.parse({ texto: 'limpeza', tipo: 'servico' });
+  const r = await buscar.executar({ db, uid: null, appUrl: 'https://app.x' }, args);
+  assert.equal(r.total_pelos_filtros, 1);
+  assert.match(r.licitacoes[0].objeto, /Prestação de serviços/);
+});

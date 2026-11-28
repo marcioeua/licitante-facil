@@ -196,7 +196,7 @@ function salvarAlerta() {
     .onOk(async (nome) => {
       await api.post('/alertas', {
         nome: nome || f.q, palavras: f.q, ufs: f.uf, municipios: f.municipio, modalidades: f.modalidade,
-        valor_min: f.valorMin || null, valor_max: f.valorMax || null,
+        valor_min: f.valorMin || null, valor_max: f.valorMax || null, tipo_objeto: f.tipoObjeto || null,
       });
       $q.notify({ type: 'positive', message: 'Alerta criado. As novidades aparecem no Início e o Agente Prospector usa este alerta para achar licitações.' });
     });

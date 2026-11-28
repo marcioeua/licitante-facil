@@ -72,6 +72,7 @@ const BuscarArgs = z.object({
   valor_min: z.number().nonnegative().optional().describe('Valor estimado mínimo, em reais'),
   valor_max: z.number().nonnegative().optional().describe('Valor estimado máximo, em reais (ex.: 50000 para "até 50 mil")'),
   modalidades: z.array(z.enum(['pregao', 'dispensa', 'concorrencia', 'credenciamento'])).optional(),
+  tipo: z.enum(['produto', 'servico']).optional().describe('"produto" = só compras de mercadorias/materiais; "servico" = só serviços e obras. Omita para os dois.'),
   atestado: z.enum(['qualquer', 'sem_atestado', 'com_atestado']).default('qualquer')
     .describe('Filtra pela exigência de atestado de capacidade técnica. Só é possível saber depois que a IA lê o edital; com "sem_atestado", as licitações ainda não verificadas também voltam, marcadas como "nao_verificado".'),
   apenas_abertas: z.boolean().default(true).describe('Somente licitações com prazo de proposta ainda aberto'),
@@ -104,6 +105,7 @@ export const FERRAMENTAS = {
         // Valor 0 ou centavos = órgão não informou o valor; fica fora quando há filtro de valor.
         valorMin: a.valor_min ?? (a.valor_max != null ? 1 : undefined),
         modalidade: (a.modalidades ?? []).flatMap((m) => MODALIDADES[m]),
+        tipoObjeto: a.tipo,
         abertas: a.apenas_abertas, ordem: a.ordem ?? (a.texto ? 'relevancia' : 'publicacao'),
         tamanho: filtroAtestado ? 100 : a.limite,
         // Por padrão, esconde as que encerram nas próximas 24 horas (não dá tempo de preparar a proposta).
