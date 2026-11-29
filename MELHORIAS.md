@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 29/11/2026 (rodada diária, 19h43)
+- **Aviso de itens desertos dos seus alertas:** todo dia de manhã, se aparecer um item deserto ou fracassado que combina com as palavras de um alerta (respeitando estado e "só produtos/serviços"), chega um aviso no sino e no Telegram, com o item, a quantidade, o valor estimado e o órgão, e um link para a página Licitações desertas. Cada item é avisado uma vez.
+
 ## 28/11/2026 (rodada diária, 19h43)
 - **"Salvar como alerta" leva o filtro Produtos ou serviços:** em Oportunidades, o alerta criado pelo botão já sai com "Só produtos" ou "Só serviços", conforme o filtro escolhido.
 - **Busca Pregão no Chat (Claude/ChatGPT):** dá para pedir só produtos ou só serviços (ex.: "serviços de limpeza em MG" ou "só compras de material de limpeza").

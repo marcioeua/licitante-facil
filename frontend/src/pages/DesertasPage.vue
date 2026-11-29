@@ -7,6 +7,7 @@
     <div class="text-body2 text-grey-7 q-mb-md">
       Itens em que <b>ninguém participou</b> (deserto) ou <b>ninguém foi aprovado</b> (fracassado). O órgão ainda precisa comprar:
       costuma <b>repetir a licitação</b> ou <b>comprar direto por dispensa</b> (art. 75, III, da Lei 14.133). Se você vende o item, é uma boa hora para procurar o órgão e ficar de olho.
+      <br /><q-icon name="notifications_active" color="primary" /> Os itens desertos que combinam com os seus <router-link :to="{ name: 'alertas' }">alertas</router-link> chegam todo dia de manhã no sino e no Telegram.
     </div>
 
     <q-card flat bordered class="lf-card q-mb-md">

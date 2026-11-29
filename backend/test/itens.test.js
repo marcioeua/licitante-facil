@@ -134,3 +134,22 @@ test('licitações desertas e fracassadas agrupadas por compra', async () => {
   r = await listarDesertas(db, { uf: 'MG' });
   assert.deepEqual(r.compras.map((c) => c.controle), [C2]);
 });
+
+test('aviso de itens desertos que combinam com o alerta (uma vez por item)', async () => {
+  const { avisarDesertasDosAlertas } = await import('../src/services/desertas.js');
+  const { gravarItens } = await import('../src/services/itens.js');
+  const db = openDatabase(':memory:');
+  db.prepare("INSERT INTO usuarios (nome, email, senha_hash) VALUES ('M', 'm@e.com', 'x')").run();
+  db.prepare("INSERT INTO alertas (usuario_id, nome, palavras, tipo_objeto) VALUES (1, 'Ventiladores', 'ventilador', 'produto')").run();
+  const it = (compra, n, desc, situacao, material = 1, data = '2026-11-25') => ({ compra, numero: n, descricao: desc, material, unidade: 'Unidade', quantidade: 12, estimado: 395, situacao,
+    criterio: null, beneficio: null, fornecedorNi: null, fornecedorNome: null, valorResultado: null, quantidadeResultado: null, dataResultado: data, dataInclusao: '2026-11-01T10:00:00', orgaoCnpj: compra.slice(0, 14) });
+  gravarItens(db, [it(C1, 1, 'Ventilador de teto, aço', 'Deserto'), it(C1, 2, 'Ventiladores de parede', 'Fracassado'), it(C2, 1, 'Ventilador industrial', 'Homologado'),
+    it(C2, 2, 'Manutenção de ventilador', 'Deserto', 0), it(C2, 3, 'Ventilador antigo', 'Deserto', 1, '2026-09-01')]);
+  assert.equal(avisarDesertasDosAlertas(db, '2026-11-29'), 1);
+  const n = db.prepare("SELECT titulo, mensagem, link FROM notificacoes WHERE agente = 'desertas'").get();
+  assert.match(n.titulo, /^2 item\(ns\) deserto\(s\)\/fracassado\(s\) do seu alerta "Ventiladores"/);
+  assert.match(n.mensagem, /Deserto: Ventilador de teto — 12 unidade × R\$\s?395,00/);
+  assert.doesNotMatch(n.mensagem, /industrial|Manutenção|antigo/, 'homologado, serviço e resultado antigo ficam fora');
+  assert.equal(n.link, '/desertas?q=ventilador');
+  assert.equal(avisarDesertasDosAlertas(db, '2026-11-29'), 0, 'não repete');
+});

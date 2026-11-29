@@ -12,6 +12,7 @@ import { clienteTelegram, processarMensagensTelegram, enviarNotificacoesPorTeleg
 import { enviarNotificacoesPorWhatsApp, processarFilaWhatsApp } from '../services/whatsapp.js';
 import { resumirEdital } from '../services/editalIA.js';
 import { avisarDocumentosVencendo } from '../services/avisosDocumentos.js';
+import { avisarDesertasDosAlertas } from '../services/desertas.js';
 import { proximoDiaContratos, importarContratosDoDia, limparHistoricoAntigo, liberarEspaco } from '../services/historico.js';
 import { proximoDiaItens, importarItensDoDia, completarCabecalhos, limparItensAntigos, importarItensDasOportunidades } from '../services/itens.js';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -118,6 +119,8 @@ export async function executarAgentesAgendados(db, { log = console.log, ia = nul
       marcarTarefa(db, 'avisos_documentos', br.data);
       const n = avisarDocumentosVencendo(db, br.data);
       if (n) log(`[documentos] avisos de vencimento para ${n} usuário(s)`);
+      const d = avisarDesertasDosAlertas(db, br.data);
+      if (d) log(`[desertas] avisos para ${d} alerta(s)`);
     }
   } catch (e) { log(`[documentos] ${e.message}`); }
   try { const n = arquivarVencidas(db); if (n) log(`[agentes] ${n} licitação(ões) vencida(s) saíram da triagem`); } catch (e) { log(`[agentes] arquivar vencidas: ${e.message}`); }

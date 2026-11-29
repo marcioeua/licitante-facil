@@ -1,7 +1,8 @@
 // Licitações desertas (ninguém participou) e fracassadas (ninguém foi aprovado), item a item,
 // com a situação oficial publicada nos Dados Abertos do Compras.gov.br. Costumam virar nova licitação
 // ou compra direta (dispensa, art. 75, III, da Lei 14.133): são oportunidade para quem vende o item.
-import { ftsQuery } from './busca.js';
+import { ftsQuery, ftsQueryOu } from './busca.js';
+import { notificar } from './agentes.js';
 import { completarCabecalhos } from './itens.js';
 
 const PARTES = /^(\d{14})-\d+-0*(\d+)\/(\d{4})$/;
@@ -50,4 +51,42 @@ export async function listarDesertas(db, q = {}, { fetchImpl = fetch } = {}) {
       };
     }),
   };
+}
+
+/**
+ * Aviso diário: itens desertos ou fracassados (resultado nos últimos 15 dias) que combinam com os alertas do usuário.
+ * Cada item é avisado uma vez por usuário. Vai para o sino e o Telegram.
+ */
+export function avisarDesertasDosAlertas(db, hoje) {
+  const desde = new Date(new Date(`${hoje}T12:00:00Z`).getTime() - 15 * 86400000).toISOString().slice(0, 10);
+  const ja = db.prepare('SELECT 1 FROM desertas_avisadas WHERE usuario_id = ? AND compra_controle = ? AND numero_item = ?');
+  const marcar = db.prepare("INSERT OR IGNORE INTO desertas_avisadas (usuario_id, compra_controle, numero_item, avisado_em) VALUES (?, ?, ?, datetime('now'))");
+  let usuarios = 0;
+  for (const a of db.prepare('SELECT * FROM alertas ORDER BY usuario_id').all()) {
+    const fts = ftsQueryOu(a.palavras);
+    if (!fts) continue;
+    const tipo = a.tipo_objeto === 'produto' ? 'AND i.material = 1' : a.tipo_objeto === 'servico' ? 'AND i.material = 0' : '';
+    const ufs = JSON.parse(a.ufs ?? '[]');
+    const filtroUf = ufs.length ? `AND ic.uf IN (${ufs.map(() => '?').join(',')})` : '';
+    const achados = db.prepare(`SELECT i.compra_controle, i.numero_item, i.descricao, i.situacao, i.quantidade, i.unidade, i.valor_estimado, ic.orgao, ic.uf
+      FROM itens_licitacao_fts f JOIN itens_licitacao i ON i.id = f.rowid LEFT JOIN itens_compras ic ON ic.controle = i.compra_controle
+      WHERE itens_licitacao_fts MATCH ? AND i.situacao IN ('Deserto', 'Fracassado') AND coalesce(i.data_resultado, substr(i.data_inclusao, 1, 10)) >= ? ${tipo} ${filtroUf}
+      ORDER BY i.data_resultado DESC LIMIT 50`).all(fts, desde, ...ufs.map((u) => u.toUpperCase()))
+      .filter((x) => !ja.get(a.usuario_id, x.compra_controle, x.numero_item));
+    if (!achados.length) continue;
+    const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const linhas = achados.slice(0, 6).map((x) => `• ${x.situacao === 'Deserto' ? 'Deserto' : 'Fracassado'}: ${String(x.descricao).split(/[,;:]/)[0].slice(0, 60)}`
+      + `${x.quantidade != null ? ` — ${Number(x.quantidade).toLocaleString('pt-BR')} ${(x.unidade ?? 'un.').toLowerCase()}` : ''}${x.valor_estimado != null ? ` × ${brl(x.valor_estimado)}` : ''}`
+      + `${x.orgao ? ` (${x.orgao.slice(0, 40)}${x.uf ? `/${x.uf}` : ''})` : ''}`);
+    if (achados.length > 6) linhas.push(`… e mais ${achados.length - 6} item(ns).`);
+    linhas.push('Ninguém levou esses itens: o órgão costuma repetir a licitação ou comprar por dispensa. Vale ficar de olho.');
+    notificar(db, {
+      usuarioId: a.usuario_id, agente: 'desertas', tipo: 'mudanca',
+      titulo: `${achados.length} item(ns) deserto(s)/fracassado(s) do seu alerta "${a.nome}"`,
+      mensagem: linhas.join('\n'), link: `/desertas?q=${encodeURIComponent(a.palavras.split(',')[0].trim())}`,
+    });
+    for (const x of achados) marcar.run(a.usuario_id, x.compra_controle, x.numero_item);
+    usuarios++;
+  }
+  return usuarios;
 }
