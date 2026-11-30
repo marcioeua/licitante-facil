@@ -57,7 +57,7 @@ const SECOES = [
     passos: [
       { icone: 'business', texto: 'Cadastre a sua <b>empresa</b> (razão social e CNPJ).', ir: { name: 'empresas' } },
       { icone: 'folder_shared', texto: 'Cadastre seus <b>documentos com a data de validade</b> (certidões, contrato social, atestados).', dica: 'É com eles que o sistema diz se você está apto, e ele avisa no sino e no Telegram quando algum estiver perto de vencer.', ir: { name: 'documentos' } },
-      { icone: 'notifications_active', texto: 'Crie <b>alertas</b> com as palavras do que você vende (ex.: material de limpeza, detergente).', ir: { name: 'alertas' } },
+      { icone: 'notifications_active', texto: 'Crie <b>alertas</b> com as palavras do que você vende (ex.: material de limpeza, detergente).', dica: 'A prévia mostra na hora quantas licitações o alerta acharia. Marque "Só produtos" ou "Só serviços" para a triagem ficar mais limpa.', ir: { name: 'alertas' } },
       { icone: 'smart_toy', texto: 'Ligue os <b>agentes</b> Prospector, Vigia e Leitor, e conecte o <b>Telegram</b> para receber os editais no celular.', ir: { name: 'agentes' } },
     ],
   },
@@ -80,7 +80,10 @@ const SECOES = [
       { icone: 'verified_user', texto: 'No negócio, o quadro <b>Habilitação: estou apto?</b> compara o edital com os seus documentos.' },
       { icone: 'speed', texto: '<b>Pagômetro</b>: veja se o órgão costuma pagar em dia.', ir: { name: 'pagometro' } },
       { icone: 'balance', texto: 'Achou algo errado no edital? <b>Peças jurídicas</b>: análise e impugnação ou pedido de esclarecimento.', ir: { name: 'juridico' } },
-      { icone: 'insights', texto: 'Para entender o mercado: <b>Análise de mercado</b>, <b>Análise de empresas</b> e <b>Histórico de compras</b>.', ir: { name: 'mercado' } },
+      { icone: 'insights', texto: '<b>Análise de mercado</b>: quanto o governo compra do seu produto, onde e de quem.', ir: { name: 'mercado' } },
+      { icone: 'domain', texto: '<b>Análise de empresas</b>: digite o CNPJ do concorrente e veja o que ele vende, as <b>marcas</b>, por quanto ganhou e para quais órgãos.', ir: { name: 'analise-empresas' } },
+      { icone: 'account_balance', texto: '<b>Órgãos</b>: quanto cada órgão compra, se tem licitação aberta agora e se costuma pagar em dia.', ir: { name: 'orgaos' } },
+      { icone: 'history', texto: '<b>Histórico de compras</b>: contratos e preços pagos. Abra um contrato para ver os <b>itens, o valor que a empresa ganhou e a marca</b>; quando o órgão anexou a ata, veja <b>todos os licitantes</b>.', ir: { name: 'historico' } },
     ],
   },
   {

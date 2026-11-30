@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 30/11/2026 (rodada diária, 19h43)
+- **Guia "Como usar" atualizado:** ganhou atalhos para Análise de empresas (produtos e marcas do concorrente), Órgãos e Histórico de compras (itens, marcas e todos os licitantes pela ata), e a dica da prévia e do "só produtos/serviços" nos alertas. Agora todas as páginas do menu aparecem no guia.
+
 ## 29/11/2026 (rodada diária, 19h43)
 - **Aviso de itens desertos dos seus alertas:** todo dia de manhã, se aparecer um item deserto ou fracassado que combina com as palavras de um alerta (respeitando estado e "só produtos/serviços"), chega um aviso no sino e no Telegram, com o item, a quantidade, o valor estimado e o órgão, e um link para a página Licitações desertas. Cada item é avisado uma vez.
 
