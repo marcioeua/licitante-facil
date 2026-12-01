@@ -13,7 +13,7 @@ export function montarEmail(alerta, itens) {
       <div style="font-weight:600;color:#0f172a">${esc(o.objeto.slice(0, 300))}</div>
       <div style="color:#475569;font-size:13px;margin-top:4px">${esc(o.orgao_nome)} · ${esc(o.municipio)}/${esc(o.uf)} · ${esc(o.modalidade)}</div>
       <div style="color:#475569;font-size:13px">Valor estimado: ${brl(o.valor_estimado)} · Propostas até ${dataBr(o.data_encerramento)}</div>
-      <a href="${esc(config.appUrl)}/#/oportunidades/${o.id}" style="color:#1d4ed8;font-size:13px">Ver no Busca Pregão IA</a>
+      <a href="${esc(config.appUrl)}/app/#/oportunidades/${o.id}" style="color:#1d4ed8;font-size:13px">Ver no Busca Pregão IA</a>
     </td></tr>`).join('');
   return {
     subject: `${itens.length} nova(s) licitação(ões) para "${alerta.nome}"`,

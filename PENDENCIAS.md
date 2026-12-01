@@ -84,5 +84,5 @@ Para retomar, é só abrir a conversa e dizer qual item quer fazer.
       (1) planos com franquia mensal de IA + compra de créditos extras (o painel Uso da IA já mede o gasto por usuário
       e já existe limite mensal); pagamento por Pix/cartão (Mercado Pago, Asaas ou Stripe) — decidir preços e meio de pagamento;
       (2) opção "usar minha própria chave da Anthropic" por cliente (chave guardada criptografada), para quem usa muito.
-- [ ] Antes de vender: trocar o nome "Pagômetro" (mesmo nome do concorrente; pode ser marca registrada).
+- [x] Antes de vender: trocar o nome "Pagômetro" (feito em 01/12/2026: agora "Termômetro de Pagamento") (mesmo nome do concorrente; pode ser marca registrada).
       Sugestões: Termômetro de Pagamento, Risco de Pagamento, Bom Pagador, PagoCerto.

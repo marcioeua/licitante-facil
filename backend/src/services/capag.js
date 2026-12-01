@@ -1,4 +1,4 @@
-// Pagômetro: risco de atraso de pagamento a partir da CAPAG (Capacidade de Pagamento)
+// Termômetro de Pagamento: risco de atraso de pagamento a partir da CAPAG (Capacidade de Pagamento)
 // publicada pelo Tesouro Nacional no Tesouro Transparente (dados abertos, sem chave).
 import { unzipSync, strFromU8 } from 'fflate';
 import { tx } from '../db/index.js';
@@ -172,7 +172,7 @@ export async function atualizarCapag(db, { fetchImpl = fetch, log = console.log 
   return { estados: estados.length, municipios: municipios.length };
 }
 
-// ---------- Pagômetro ----------
+// ---------- Termômetro de Pagamento ----------
 const NOMES_UF = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo',
   GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba',
@@ -216,7 +216,7 @@ function apresentar(e, extra = {}) {
   };
 }
 
-/** Pagômetro de uma oportunidade (licitação). */
+/** Termômetro de Pagamento de uma oportunidade (licitação). */
 export function pagometroDaOportunidade(db, op) {
   const esfera = op.esfera;
   if (esfera === 'F') {
@@ -259,7 +259,7 @@ export function pagometroDaOportunidade(db, op) {
   return apresentar(e, outroOrgao ? { observacao: 'Nota da prefeitura do município. Autarquias, câmaras e consórcios podem ter caixa próprio.' } : {});
 }
 
-/** Busca de entes para a página do Pagômetro (ignora acentos). */
+/** Busca de entes para a página do Termômetro de Pagamento (ignora acentos). */
 export function buscarEntes(db, { q = '', uf = '' } = {}, limite = 20) {
   const termo = norm(q);
   if (termo.length < 2 && !uf) return [];

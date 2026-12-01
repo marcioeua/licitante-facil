@@ -248,7 +248,7 @@ export async function lerEditalPeloTelegram(db, { uid, negocioId, chatId }, { cl
     }
     const n = db.prepare("SELECT id, titulo, mensagem, link FROM notificacoes WHERE usuario_id = ? AND negocio_id = ? AND agente = 'leitor' ORDER BY id DESC LIMIT 1").get(uid, negocioId);
     if (!n) return;
-    const link = n.link && /^https:\/\//.test(appUrl ?? '') ? `\n\n<a href="${esc(`${appUrl}/#${n.link}`)}">Ver o resumo completo</a>` : '';
+    const link = n.link && /^https:\/\//.test(appUrl ?? '') ? `\n\n<a href="${esc(`${appUrl}/app/#${n.link}`)}">Ver o resumo completo</a>` : '';
     await cliente.enviarTexto(chatId, `📖 <b>${esc(n.titulo)}</b>\n\n${esc(n.mensagem ?? '')}${link}`);
     db.prepare('UPDATE notificacoes SET enviada_telegram = 1 WHERE id = ?').run(n.id); // não manda o aviso de novo
   } catch (e) {

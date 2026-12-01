@@ -1,6 +1,6 @@
 <template>
   <q-page padding>
-    <div class="text-h5 text-weight-bold q-mb-xs">Pagômetro</div>
+    <div class="text-h5 text-weight-bold q-mb-xs">Termômetro de Pagamento</div>
     <div class="text-body2 text-grey-7 q-mb-md">
       Consulte se uma prefeitura ou um estado tem boa capacidade de pagar os fornecedores em dia,
       pela nota CAPAG do Tesouro Nacional.

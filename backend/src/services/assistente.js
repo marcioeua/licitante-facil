@@ -25,7 +25,7 @@ const FERRAMENTAS_SISTEMA = {
         .all(...(a.etapa ? [ctx.uid, a.etapa] : [ctx.uid]));
       return {
         total: itens.length,
-        negocios: itens.map((n) => ({ ...n, etapa: NOMES_ETAPA[n.etapa] ?? n.etapa, link: `${ctx.appUrl}/#/negocios/${n.id}` })),
+        negocios: itens.map((n) => ({ ...n, etapa: NOMES_ETAPA[n.etapa] ?? n.etapa, link: `${ctx.appUrl}/app/#/negocios/${n.id}` })),
       };
     },
   },
@@ -46,14 +46,14 @@ const FERRAMENTAS_SISTEMA = {
       const op = ctx.db.prepare('SELECT * FROM oportunidades WHERE id = ?').get(a.id);
       if (!op) throw httpError(404, 'Licitação não encontrada.');
       const ja = ctx.db.prepare('SELECT id FROM negocios WHERE usuario_id = ? AND oportunidade_id = ?').get(ctx.uid, op.id);
-      if (ja) return { ja_estava: true, negocio_id: ja.id, link: `${ctx.appUrl}/#/negocios/${ja.id}` };
+      if (ja) return { ja_estava: true, negocio_id: ja.id, link: `${ctx.appUrl}/app/#/negocios/${ja.id}` };
       const aberta = op.data_encerramento && ctx.db.prepare("SELECT ? >= strftime('%Y-%m-%dT%H:%M:%S','now','localtime') AS v").get(op.data_encerramento).v;
       if (!aberta) throw httpError(400, 'Esta licitação não recebe mais propostas (prazo encerrado ou compra direta).');
       const r = ctx.db.prepare(`INSERT INTO negocios (usuario_id, oportunidade_id, titulo, etapa, data_disputa) VALUES (?, ?, ?, 'triagem', ?) RETURNING id`)
         .get(ctx.uid, op.id, op.objeto.slice(0, 300), op.data_encerramento);
       const ins = ctx.db.prepare('INSERT INTO checklist_itens (negocio_id, texto, posicao) VALUES (?, ?, ?)');
       CHECKLIST_PADRAO.forEach((t, i) => ins.run(r.id, t, i));
-      return { adicionado: true, negocio_id: r.id, link: `${ctx.appUrl}/#/negocios/${r.id}` };
+      return { adicionado: true, negocio_id: r.id, link: `${ctx.appUrl}/app/#/negocios/${r.id}` };
     },
   },
 };

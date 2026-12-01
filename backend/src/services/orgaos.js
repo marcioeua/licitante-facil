@@ -1,5 +1,5 @@
 // Órgãos públicos: quem compra, quanto compra, de quem compra e se o ente costuma pagar em dia.
-// Fontes: contratos e licitações do PNCP guardados no sistema + nota CAPAG do Tesouro (Pagômetro).
+// Fontes: contratos e licitações do PNCP guardados no sistema + nota CAPAG do Tesouro (Termômetro de Pagamento).
 import { tx } from '../db/index.js';
 import { pagometroDaOportunidade } from './capag.js';
 
@@ -80,7 +80,7 @@ export function orgaosDosNegocios(db, uid) {
     WHERE n.usuario_id = ? AND n.arquivado = 0 AND o.orgao_cnpj IS NOT NULL GROUP BY o.orgao_cnpj ORDER BY negocios DESC, nome LIMIT 12`).all(uid);
 }
 
-/** Página do órgão: resumo, Pagômetro, licitações abertas, contratos, fornecedores e compras por mês. */
+/** Página do órgão: resumo, Termômetro de Pagamento, licitações abertas, contratos, fornecedores e compras por mês. */
 export function perfilOrgao(db, cnpjEntrada) {
   const cnpj = so(cnpjEntrada);
   let o = db.prepare('SELECT * FROM orgaos WHERE cnpj = ?').get(cnpj);

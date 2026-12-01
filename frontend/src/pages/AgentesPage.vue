@@ -94,7 +94,7 @@
         <q-card flat bordered class="lf-card full-height cursor-pointer" @click="$router.push({ name: 'pagometro' })">
           <q-card-section class="row items-start no-wrap">
             <q-avatar color="teal-7" text-color="white" icon="speed" size="48px" class="q-mr-md" />
-            <div class="col"><div class="text-subtitle1 text-weight-bold">Pagômetro</div><q-badge color="positive" label="Disponível" /></div>
+            <div class="col"><div class="text-subtitle1 text-weight-bold">Termômetro de Pagamento</div><q-badge color="positive" label="Disponível" /></div>
           </q-card-section>
           <q-card-section class="q-pt-none text-body2 text-grey-8">Este órgão costuma pagar em dia? Nota de capacidade de pagamento do Tesouro Nacional em cada licitação.</q-card-section>
         </q-card>

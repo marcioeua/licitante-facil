@@ -2,6 +2,15 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 01/12/2026
+- **Site público pronto para o Google AdSense:** o endereço principal agora abre uma página de apresentação aberta ao público e ao Google, com:
+  - **22 artigos** sobre licitações em linguagem simples: o que é licitação, pregão eletrônico passo a passo, dispensa, deserta e fracassada, habilitação, certidões, atestado técnico, preço, DIFAL, ME/EPP, PNCP, impugnação, esclarecimento, recurso, registro de preços, lances, capacidade de pagamento, garantias e glossário;
+  - **Calculadora de preço grátis** (o mesmo motor da calculadora do sistema) e a lista de **licitações desertas** recentes;
+  - páginas obrigatórias: **Sobre, Contato** (as mensagens chegam no sino e no Telegram), **Política de Privacidade** (LGPD e cookies do Google) e **Termos de Uso**, além do aviso de cookies;
+  - **robots.txt, sitemap.xml e ads.txt**. Os anúncios só aparecem depois de colocar o código do AdSense (ADSENSE_CLIENT) no Railway.
+- **O sistema mudou para /app/:** quem já está conectado vai direto para ele. Links antigos (Telegram, e-mail) continuam funcionando. O sistema continua escondido do Google.
+- **"Pagômetro" virou "Termômetro de Pagamento".** O endereço antigo continua funcionando.
+
 ## 30/11/2026 (rodada diária, 19h43)
 - **Guia "Como usar" atualizado:** ganhou atalhos para Análise de empresas (produtos e marcas do concorrente), Órgãos e Histórico de compras (itens, marcas e todos os licitantes pela ata), e a dica da prévia e do "só produtos/serviços" nos alertas. Agora todas as páginas do menu aparecem no guia.
 

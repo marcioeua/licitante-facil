@@ -92,7 +92,7 @@ test('Telegram no sistema: conectar pelo link, avisos, edital em PDF e fila do P
   db.prepare("UPDATE notificacoes SET criado_em = datetime('now')").run();
   assert.equal(await enviarNotificacoesPorTelegram(db, { cliente: telegram, querTelegram: querTelegram(db), appUrl: 'https://app.x' }), 1);
   assert.match(enviados[0].html, /🔔 <b>Prazo &lt;mudou&gt;<\/b>/);
-  assert.match(enviados[0].html, /href="https:\/\/app\.x\/#\/negocios\/1"/);
+  assert.match(enviados[0].html, /href="https:\/\/app\.x\/app\/#\/negocios\/1"/);
   salvarConfig(db, uid, 'vigia', { config: { telegram: false } });
   notificar(db, { usuarioId: uid, agente: 'vigia', tipo: 'mudanca', titulo: 'Outro' });
   assert.equal(await enviarNotificacoesPorTelegram(db, { cliente: telegram, querTelegram: querTelegram(db) }), 0);

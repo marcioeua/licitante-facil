@@ -20,6 +20,8 @@ COPY backend/package.json backend/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY backend/src ./src
 COPY --from=frontend /app/frontend/dist/spa /app/frontend/dist/spa
+# Motor da calculadora de preço, usado também na calculadora pública do site.
+COPY --from=frontend /app/frontend/src/calculadora.js ./src/publico/calculadora.js
 # Banco SQLite e arquivos enviados ficam em /data (monte um volume persistente aqui).
 # O entrypoint ajusta a permissão do volume e roda a aplicação como o usuário "node".
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

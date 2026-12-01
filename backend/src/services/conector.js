@@ -51,7 +51,7 @@ function formatarOportunidade(db, o, appUrl) {
     situacao: o.situacao,
     pagometro: o.pagometro ?? null,
     atestado_capacidade_tecnica: exigenciaAtestado(resumoSalvo(db, o.id)),
-    link_busca_pregao: appUrl ? `${appUrl}/#/oportunidades/${o.id}` : null,
+    link_busca_pregao: appUrl ? `${appUrl}/app/#/oportunidades/${o.id}` : null,
     link_pncp: o.link_pncp,
     link_portal_disputa: o.link_origem,
   };
@@ -165,7 +165,7 @@ export const FERRAMENTAS = {
         local_disputa: s.local_disputa, exclusivo_me_epp: s.exclusivo_me_epp,
         documentos_habilitacao: s.documentos_habilitacao, prazo_entrega_execucao: s.prazo_entrega_execucao,
         pontos_atencao: s.pontos_atencao, arquivos_lidos: r.arquivos?.map((f) => f.nome),
-        link_busca_pregao: ctx.appUrl ? `${ctx.appUrl}/#/oportunidades/${op.id}` : null,
+        link_busca_pregao: ctx.appUrl ? `${ctx.appUrl}/app/#/oportunidades/${op.id}` : null,
       };
     },
   },

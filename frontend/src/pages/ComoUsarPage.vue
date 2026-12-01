@@ -78,7 +78,7 @@ const SECOES = [
       { icone: 'view_kanban', texto: 'Clique em <b>Adicionar ao funil</b> na licitação. Ela vai para <b>Meus negócios</b>.', ir: { name: 'negocios' } },
       { icone: 'auto_stories', texto: 'Na licitação, use <b>Ler edital com IA</b>: resumo, documentos, prazos e pontos de atenção.', dica: 'O Agente Leitor faz isso sozinho para o que entra no funil.' },
       { icone: 'verified_user', texto: 'No negócio, o quadro <b>Habilitação: estou apto?</b> compara o edital com os seus documentos.' },
-      { icone: 'speed', texto: '<b>Pagômetro</b>: veja se o órgão costuma pagar em dia.', ir: { name: 'pagometro' } },
+      { icone: 'speed', texto: '<b>Termômetro de Pagamento</b>: veja se o órgão costuma pagar em dia.', ir: { name: 'pagometro' } },
       { icone: 'balance', texto: 'Achou algo errado no edital? <b>Peças jurídicas</b>: análise e impugnação ou pedido de esclarecimento.', ir: { name: 'juridico' } },
       { icone: 'insights', texto: '<b>Análise de mercado</b>: quanto o governo compra do seu produto, onde e de quem.', ir: { name: 'mercado' } },
       { icone: 'domain', texto: '<b>Análise de empresas</b>: digite o CNPJ do concorrente e veja o que ele vende, as <b>marcas</b>, por quanto ganhou e para quais órgãos.', ir: { name: 'analise-empresas' } },

@@ -115,7 +115,7 @@ const itens = [
   { to: 'analise-empresas', nome: 'Análise de empresas', icone: 'domain' },
   { to: 'orgaos', nome: 'Órgãos', icone: 'account_balance' },
   { to: 'historico', nome: 'Histórico de compras', icone: 'query_stats' },
-  { to: 'pagometro', nome: 'Pagômetro', icone: 'speed' },
+  { to: 'pagometro', nome: 'Termômetro de Pagamento', icone: 'speed' },
   { to: 'empresas', nome: 'Empresas', icone: 'business' },
   { to: 'uso-ia', nome: 'Uso da IA', icone: 'paid' },
   { to: 'como-usar', nome: 'Como usar', icone: 'help' },

@@ -76,7 +76,7 @@ export function detalhesDaLicitacao(op, appUrl = config.appUrl) {
     [op.modalidade, op.numero_compra ? `nº ${op.numero_compra}/${op.ano_compra}` : null].filter(Boolean).join(' '),
     op.valor_estimado ? `Valor estimado: ${brl(op.valor_estimado)}` : 'Valor estimado: não informado',
     op.data_encerramento ? `Propostas até: ${dataHoraBr(op.data_encerramento)}` : null,
-    `Ver no sistema: ${appUrl}/#/oportunidades/${op.id}`,
+    `Ver no sistema: ${appUrl}/app/#/oportunidades/${op.id}`,
   ].filter(Boolean).join(' · ');
 }
 
@@ -136,7 +136,7 @@ export async function enviarNotificacoesPorWhatsApp(db, { cliente = clienteWhats
     let marca = 2; // 2 = não enviada por preferência do usuário
     if (querWhatsApp(x)) {
       try {
-        await cliente.enviarAviso(x.whatsapp, x.titulo, [x.mensagem, x.link ? `Abrir: ${appUrl}/#${x.link}` : null].filter(Boolean).join(' · '));
+        await cliente.enviarAviso(x.whatsapp, x.titulo, [x.mensagem, x.link ? `Abrir: ${appUrl}/app/#${x.link}` : null].filter(Boolean).join(' · '));
         marca = 1;
         n++;
       } catch (e) {

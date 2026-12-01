@@ -5,7 +5,7 @@
       <div class="text-h5 text-weight-bold">Órgãos</div>
     </div>
     <div class="text-body2 text-grey-7 q-mb-md">
-      Órgãos públicos que compraram nos últimos 12 meses: a que ente pertencem, quanto compram, se têm licitação aberta e se o ente costuma pagar em dia (Pagômetro).
+      Órgãos públicos que compraram nos últimos 12 meses: a que ente pertencem, quanto compram, se têm licitação aberta e se o ente costuma pagar em dia (Termômetro de Pagamento).
     </div>
 
     <div v-if="dados?.meus?.length" class="q-mb-md">
@@ -51,7 +51,7 @@
         </q-card-section>
         <q-card-section class="row q-col-gutter-sm q-pt-none">
           <div class="col-6 col-sm-3"><div class="caixa" :class="`pag-${o.pagometro.nivel}`">
-            <div class="rot">Pagômetro</div><div class="val">{{ PAG[o.pagometro.nivel]?.nome ?? 'Sem nota' }}<span v-if="o.pagometro.nota"> · {{ o.pagometro.nota }}</span></div>
+            <div class="rot">Termômetro de pagamento</div><div class="val">{{ PAG[o.pagometro.nivel]?.nome ?? 'Sem nota' }}<span v-if="o.pagometro.nota"> · {{ o.pagometro.nota }}</span></div>
           </div></div>
           <div class="col-6 col-sm-3"><div class="caixa"><div class="rot">Abertas agora</div><div class="val" :class="o.abertas ? 'text-positive' : ''">{{ num(o.abertas) }}</div></div></div>
           <div class="col-6 col-sm-3"><div class="caixa"><div class="rot">Licitações · 12 meses</div><div class="val">{{ num(o.licitacoes12m) }}</div></div></div>

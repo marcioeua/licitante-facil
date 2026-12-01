@@ -6,7 +6,7 @@
         <q-badge v-if="op.uf" color="grey-3" text-color="grey-9" :label="op.uf" />
         <q-badge v-if="op.registro_preco" color="teal-1" text-color="teal-9" label="Registro de preço" />
         <q-badge v-if="prazo !== null && prazo <= 3 && prazo >= 0" color="orange-2" text-color="orange-10" :label="prazo === 0 ? 'Encerra hoje' : `Encerra em ${prazo} dia(s)`" />
-        <q-badge v-if="pag" :color="pag.cor" text-color="white" :label="pag.rotulo"><q-tooltip>Pagômetro (CAPAG do Tesouro Nacional)</q-tooltip></q-badge>
+        <q-badge v-if="pag" :color="pag.cor" text-color="white" :label="pag.rotulo"><q-tooltip>Termômetro de Pagamento (CAPAG do Tesouro Nacional)</q-tooltip></q-badge>
         <q-badge v-if="op.alerta" color="amber-2" text-color="amber-10" :label="`Alerta: ${op.alerta}`" />
       </div>
       <router-link :to="{ name: 'oportunidade', params: { id: op.id } }" class="text-subtitle1 text-weight-medium text-dark text-objeto ellipsis-3" style="text-decoration: none">

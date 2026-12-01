@@ -1,5 +1,5 @@
 // Análise de empresas fornecedoras: perfil de vendas ao governo (contratos do PNCP),
-// clientes com Pagômetro, concorrentes diretos e dados cadastrais públicos (BrasilAPI / Receita Federal).
+// clientes com Termômetro de Pagamento, concorrentes diretos e dados cadastrais públicos (BrasilAPI / Receita Federal).
 
 import { nivelRisco } from './capag.js';
 import { analisarMercado } from './mercado.js';
@@ -114,7 +114,7 @@ export async function perfilEmpresa(db, ni, q = {}, { fetchImpl } = {}) {
     count(DISTINCT c.uf) AS estados, min(c.data_assinatura) AS primeira, max(c.data_assinatura) AS ultima, max(c.fornecedor_nome) AS nome ${base}`).get(p);
   const mercado = analisarMercado(db, { fornecedor: cnpj, de: q.de, ate: q.ate });
 
-  // Clientes com o Pagômetro de cada órgão (CAPAG do município ou do estado).
+  // Clientes com o Termômetro de Pagamento de cada órgão (CAPAG do município ou do estado).
   const clientes = db.prepare(`SELECT c.orgao_cnpj AS cnpj, max(c.orgao_nome) AS nome, max(c.uf) AS uf, max(c.municipio) AS municipio,
       max(c.esfera) AS esfera, max(c.codigo_ibge) AS codigo_ibge, count(*) AS contratos, sum(c.valor_global) AS valor, max(c.data_assinatura) AS ultima
     ${base} GROUP BY c.orgao_cnpj ORDER BY valor DESC LIMIT 15`).all(p)

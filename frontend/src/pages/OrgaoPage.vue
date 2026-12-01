@@ -66,7 +66,7 @@
         <div class="col-12 col-md-4 q-gutter-y-md">
           <q-card flat bordered class="lf-card">
             <q-card-section>
-              <div class="text-subtitle1 text-weight-medium">Pagômetro</div>
+              <div class="text-subtitle1 text-weight-medium">Termômetro de Pagamento</div>
               <div class="pag q-mt-sm" :class="`pag-${o.pagometro.nivel}`">
                 <div class="text-weight-bold">{{ PAG[o.pagometro.nivel] ?? 'Sem nota' }}<span v-if="o.pagometro.nota"> · CAPAG {{ o.pagometro.nota }}</span></div>
                 <div class="text-caption">{{ o.pagometro.ente }}</div>
