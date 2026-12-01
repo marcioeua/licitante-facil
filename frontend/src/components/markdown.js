@@ -4,7 +4,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const link = (_, texto, url) => {
   const u = url.replace(/&amp;/g, '&');
   if (!/^(https?:\/\/|#\/)/.test(u)) return texto;
-  const interno = u.startsWith('#/') || (typeof window !== 'undefined' && (u.startsWith(`${window.location.origin}/#/`) || u.startsWith(`${window.location.origin}/app/#/`)));
+  const interno = u.startsWith('#/') || (typeof window !== 'undefined' && u.startsWith(`${window.location.origin}/#/`));
   const href = interno ? u.slice(u.indexOf('#/')) : u;
   return `<a href="${href.replace(/"/g, '%22')}"${interno ? '' : ' target="_blank" rel="noopener"'}>${texto}</a>`;
 };

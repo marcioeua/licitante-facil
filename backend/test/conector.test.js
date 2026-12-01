@@ -48,7 +48,7 @@ test('conector MCP: link pessoal, ferramentas e filtro "sem atestado"', async ()
   // "Licitação de até 50 mil que não exija atestado de capacidade técnica"
   const r = await chamar('buscar_licitacoes', { valor_max: 50000, atestado: 'sem_atestado' });
   assert.deepEqual(r.licitacoes.map((l) => [l.cidade, l.atestado_capacidade_tecnica.situacao]), [['Campinas', 'nao_exige'], ['Uberaba', 'nao_verificado']]);
-  assert.equal(r.licitacoes[0].link_busca_pregao, `https://app.exemplo.com.br/app/#/oportunidades/${id('A')}`);
+  assert.equal(r.licitacoes[0].link_busca_pregao, `https://app.exemplo.com.br/#/oportunidades/${id('A')}`);
   assert.deepEqual(r.atestado_por_situacao, { nao_exige: 1, nao_verificado: 1 });
 
   const com = await chamar('buscar_licitacoes', { valor_max: 50000, atestado: 'com_atestado' });
@@ -87,18 +87,13 @@ test('rotas de descoberta OAuth respondem 404 em JSON (não o index.html)', asyn
       assert.equal(r.statusCode, 404, url);
       assert.match(r.headers['content-type'], /json/);
     }
-    // O sistema fica em /app/; endereços desconhecidos fora dele mostram a página 404 do site público.
-    assert.match((await app.inject({ method: 'GET', url: '/app/' })).body, /<html><\/html>/);
-    assert.match((await app.inject({ method: 'GET', url: '/app/qualquer' })).body, /<html><\/html>/);
-    const r404 = await app.inject({ method: 'GET', url: '/qualquer' });
-    assert.equal(r404.statusCode, 404);
-    assert.match(r404.body, /Página não encontrada/);
+    assert.match((await app.inject({ method: 'GET', url: '/qualquer' })).body, /<html>/);
   } finally {
     config.frontendDist = antes;
   }
 });
 
-test('sistema fora dos buscadores: cabeçalho noindex nas respostas da API', async () => {
+test('site fora dos buscadores: cabeçalho noindex em todas as respostas', async () => {
   const app = await buildApp({ db: openDatabase(':memory:'), serveFrontend: false, ia: null });
   for (const url of ['/api/saude', '/api/oportunidades']) {
     assert.equal((await app.inject({ method: 'GET', url })).headers['x-robots-tag'], 'noindex, nofollow, noarchive', url);

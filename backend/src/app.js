@@ -38,7 +38,6 @@ import assistenteRoutes from './routes/assistente.js';
 import { clienteTelegram } from './services/telegram.js';
 
 import { COOKIE } from './http.js';
-import sitePublicoRotas, { sitePublico, naoEncontrado } from './publico/rotas.js';
 
 export async function buildApp({ db, logger = false, serveFrontend = true, ia, fetchImpl = fetch, fetchCnpj, fetchDadosAbertos, whatsapp, telegram } = {}) {
   // trustProxy: no Railway há um intermediário na frente; o IP real de quem acessa vem no cabeçalho X-Forwarded-For.
@@ -57,9 +56,9 @@ export async function buildApp({ db, logger = false, serveFrontend = true, ia, f
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024, files: 1 } });
 
-  // O site público (início, artigos, calculadora...) aparece no Google; o sistema (/app, /api, /mcp) não.
+  // Por enquanto o site não deve aparecer em buscadores (Google, Bing etc.).
   app.addHook('onSend', async (req, reply) => {
-    if (!sitePublico() || /^\/(app|api|mcp|index\.html)(\/|$|\?)/.test(req.url)) reply.header('x-robots-tag', 'noindex, nofollow, noarchive');
+    reply.header('x-robots-tag', 'noindex, nofollow, noarchive');
     // Cabeçalhos de segurança: o site não pode ser aberto dentro de outro site (golpe de "clique escondido"),
     // o navegador não "adivinha" o tipo dos arquivos, sempre usa HTTPS e não vaza o endereço completo para outros sites.
     reply.header('x-frame-options', 'DENY');
@@ -234,22 +233,14 @@ export async function buildApp({ db, logger = false, serveFrontend = true, ia, f
   await app.register(assistenteRoutes, { prefix: '/api/assistente' });
   await app.register(notificacoesRoutes, { prefix: '/api/notificacoes' });
 
-  // Formulários HTML do site público (contato).
-  app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 20000 }, (req, corpo, feito) => {
-    feito(null, Object.fromEntries(new URLSearchParams(corpo)));
-  });
-
-  // Em produção o backend também entrega o front-end compilado (o sistema fica em /app/).
-  const temFrontend = serveFrontend && existsSync(config.frontendDist);
-  if (temFrontend) await app.register(fastifyStatic, { root: config.frontendDist, wildcard: false, index: false });
-  const enviarIndexApp = (reply) => (temFrontend ? reply.sendFile('index.html') : reply.code(404).send({ erro: 'Front-end não disponível.' }));
-  // Site público: início, artigos, calculadora, desertas, páginas institucionais, robots.txt, sitemap.xml, ads.txt.
-  await app.register(sitePublicoRotas, { db, enviarIndexApp });
-  app.setNotFoundHandler((req, reply) => {
-    // /.well-known e /mcp não podem cair no index.html: clientes MCP procuram OAuth ali e leriam HTML.
-    if (/^\/(api|mcp|\.well-known)(\/|$)/.test(req.url)) return reply.code(404).send({ erro: 'Não encontrado.' });
-    if (/^\/app(\/|$)/.test(req.url)) return enviarIndexApp(reply);
-    return naoEncontrado(reply);
-  });
+  // Em produção o backend também entrega o front-end compilado (SPA).
+  if (serveFrontend && existsSync(config.frontendDist)) {
+    await app.register(fastifyStatic, { root: config.frontendDist, wildcard: false });
+    app.setNotFoundHandler((req, reply) => {
+      // /.well-known e /mcp não podem cair no index.html: clientes MCP procuram OAuth ali e leriam HTML.
+      if (/^\/(api|mcp|\.well-known)(\/|$)/.test(req.url)) return reply.code(404).send({ erro: 'Não encontrado.' });
+      return reply.sendFile('index.html');
+    });
+  }
   return app;
 }

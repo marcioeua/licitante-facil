@@ -105,7 +105,7 @@ test('WhatsApp no sistema: ativação, teste, edital em PDF, avisos dos agentes 
   const n = await enviarNotificacoesPorWhatsApp(db, { cliente: whatsapp, querWhatsApp: querWhatsApp(db), appUrl: 'https://app.exemplo.com.br' });
   assert.equal(n, 3);
   assert.deepEqual(enviados.map((e) => e.titulo), ['Prazo mudou', 'Edital lido', 'Pregoeiro: 1 prazo']);
-  assert.match(enviados[0].texto, /Abrir: https:\/\/app\.exemplo\.com\.br\/app\/#\/negocios\/1/);
+  assert.match(enviados[0].texto, /Abrir: https:\/\/app\.exemplo\.com\.br\/#\/negocios\/1/);
   assert.equal(await enviarNotificacoesPorWhatsApp(db, { cliente: whatsapp, querWhatsApp: querWhatsApp(db) }), 0, 'não repete');
 
   salvarConfig(db, uid, 'vigia', { config: { whatsapp: false } });

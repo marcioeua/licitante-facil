@@ -71,7 +71,7 @@ export function processarMensagensTelegram(db, cliente, opcoes = {}) {
 export function tecladoDaLicitacao(negocioId, { appUrl = config.appUrl } = {}) {
   const linhas = [];
   if (negocioId) linhas.push([{ text: '📖 Ler este edital com IA', callback_data: `ler:${negocioId}` }]);
-  if (negocioId && /^https:\/\//.test(appUrl ?? '')) linhas.push([{ text: 'Abrir no Busca Pregão IA', url: `${appUrl}/app/#/negocios/${negocioId}` }]);
+  if (negocioId && /^https:\/\//.test(appUrl ?? '')) linhas.push([{ text: 'Abrir no Busca Pregão IA', url: `${appUrl}/#/negocios/${negocioId}` }]);
   return linhas.length ? linhas : null;
 }
 
@@ -180,7 +180,7 @@ export async function enviarNotificacoesPorTelegram(db, { cliente = clienteTeleg
     let marca = 2;
     if (querTelegram(x)) {
       try {
-        const link = x.link ? `\n\n<a href="${esc(`${appUrl}/app/#${x.link}`)}">Abrir no Busca Pregão IA</a>` : '';
+        const link = x.link ? `\n\n<a href="${esc(`${appUrl}/#${x.link}`)}">Abrir no Busca Pregão IA</a>` : '';
         await cliente.enviarTexto(x.telegram_chat_id, `🔔 <b>${esc(x.titulo)}</b>${x.mensagem ? `\n\n${esc(x.mensagem)}` : ''}${link}`);
         marca = 1;
         n++;

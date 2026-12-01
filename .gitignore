@@ -4,4 +4,3 @@ frontend/dist/
 frontend/.quasar/
 .env
 *.log
-backend/src/publico/calculadora.js
