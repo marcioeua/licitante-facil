@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 01/12/2026 (rodada diária, 19h43)
+- **Nome da página na aba do navegador:** cada tela mostra o próprio nome na aba (ex.: "Calculadora de preço · Busca Pregão IA", "Meus negócios · Busca Pregão IA"). Fica fácil achar a aba certa quando você trabalha com várias abertas e no histórico do navegador.
+
 ## 01/12/2026
 - **"Pagômetro" virou "Termômetro de Pagamento".** O endereço antigo continua funcionando.
 
