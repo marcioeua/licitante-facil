@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 02/12/2026 (rodada diária, 19h43)
+- **Avisos não lidos na aba do navegador:** quando o sino tem avisos novos, a aba mostra a quantidade antes do nome, ex.: "(3) Meus negócios · Busca Pregão IA". Dá para ver que chegou novidade (licitação nova, edital lido, documento vencendo) mesmo trabalhando em outra aba. Some ao marcar como lidos.
+
 ## 01/12/2026 (rodada diária, 19h43)
 - **Nome da página na aba do navegador:** cada tela mostra o próprio nome na aba (ex.: "Calculadora de preço · Busca Pregão IA", "Meus negócios · Busca Pregão IA"). Fica fácil achar a aba certa quando você trabalha com várias abertas e no histórico do navegador.
 

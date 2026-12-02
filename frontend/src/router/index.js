@@ -2,6 +2,7 @@ import { defineRouter } from '#q-app/wrappers';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import routes from './routes';
 import { useAuth } from 'stores/auth';
+import { definirPagina } from '../tituloAba';
 
 const TITULOS = {
   inicio: 'Início', oportunidades: 'Oportunidades', oportunidade: 'Licitação', fornecedores: 'Fornecedores',
@@ -27,9 +28,7 @@ export default defineRouter(() => {
   });
   // Nome da página na aba do navegador (ajuda quem trabalha com várias abas abertas).
   router.afterEach((to) => {
-    if (typeof document === 'undefined') return;
-    const t = TITULOS[to.name];
-    document.title = t ? `${t} · Busca Pregão IA` : 'Busca Pregão IA';
+    definirPagina(TITULOS[to.name]);
   });
   return router;
 });

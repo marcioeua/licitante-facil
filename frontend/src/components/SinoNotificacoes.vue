@@ -27,12 +27,15 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { definirNaoLidas } from '../tituloAba';
 import { useRouter } from 'vue-router';
 import { api } from 'boot/axios';
 
 const router = useRouter();
 const naoLidas = ref(0);
+// Mostra os avisos não lidos também na aba do navegador.
+watch(naoLidas, (n) => definirNaoLidas(n));
 const itens = ref([]);
 let timer = null;
 const ICONES = { prospeccao: 'travel_explore', mudanca: 'update', mudanca_grave: 'warning', documento: 'description', lembrete: 'alarm', edital_lido: 'auto_awesome', prazo_pregoeiro: 'campaign' };
@@ -70,5 +73,5 @@ onMounted(() => {
   carregar();
   timer = setInterval(carregar, 60000);
 });
-onBeforeUnmount(() => clearInterval(timer));
+onBeforeUnmount(() => { clearInterval(timer); definirNaoLidas(0); });
 </script>
