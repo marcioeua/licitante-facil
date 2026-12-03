@@ -18,6 +18,10 @@
       </template>
       <template #body-cell-acoes="p">
         <q-td :props="p" class="text-right">
+          <q-btn v-if="EMITIR_DOC[p.row.categoria]" flat dense no-caps :color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'primary' : 'grey-7'"
+            icon="open_in_new" :label="$q.screen.gt.xs ? 'Emitir nova' : ''" :href="EMITIR_DOC[p.row.categoria].url" target="_blank" rel="noopener">
+            <q-tooltip>Emitir de graça no site oficial: {{ EMITIR_DOC[p.row.categoria].site }}</q-tooltip>
+          </q-btn>
           <q-btn v-if="p.row.arquivo_nome" flat round dense icon="download" :href="`/api/documentos/${p.row.id}/arquivo`" />
           <q-btn flat round dense icon="edit" @click="editar(p.row)" />
           <q-btn flat round dense icon="delete" color="negative" @click="remover(p.row)" />
@@ -36,6 +40,10 @@
             </q-file>
             <q-input v-model="form.nome" outlined label="Nome" :rules="[(v) => !!v || 'Obrigatório']" />
             <q-select v-model="form.categoria" :options="categorias" emit-value map-options outlined label="Tipo" />
+            <div v-if="EMITIR_DOC[form.categoria]" class="text-caption text-grey-7" style="margin-top: 4px">
+              <q-icon name="open_in_new" /> Emita de graça no site oficial:
+              <a :href="EMITIR_DOC[form.categoria].url" target="_blank" rel="noopener">{{ EMITIR_DOC[form.categoria].site }}</a>
+            </div>
             <q-input v-model="form.validade" outlined type="date" label="Validade" stack-label hint="Avisamos quando estiver perto de vencer" />
             <q-select v-model="form.empresa_id" :options="filtros.empresas" option-value="id" option-label="razao_social" emit-value map-options
               outlined clearable label="Empresa" />
@@ -56,7 +64,7 @@ import { useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { api } from 'boot/axios';
 import { useFiltros } from 'stores/filtros';
-import { CATEGORIAS_DOC, data } from 'src/format';
+import { CATEGORIAS_DOC, EMITIR_DOC, data } from 'src/format';
 
 const $q = useQuasar();
 const filtros = useFiltros();

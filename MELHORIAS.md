@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 03/12/2026 (rodada diária, 19h43)
+- **Documentos — "Emitir nova":** certidão federal, FGTS (CRF), trabalhista (CNDT) e cartão CNPJ ganharam um botão que abre o site oficial para emitir de novo, de graça (Receita Federal, Caixa e TST). O botão fica em destaque quando o documento está vencido ou perto de vencer. Ao adicionar um documento desses tipos, a janela também mostra o link.
+
 ## 02/12/2026 (rodada diária, 19h43)
 - **Avisos não lidos na aba do navegador:** quando o sino tem avisos novos, a aba mostra a quantidade antes do nome, ex.: "(3) Meus negócios · Busca Pregão IA". Dá para ver que chegou novidade (licitação nova, edital lido, documento vencendo) mesmo trabalhando em outra aba. Some ao marcar como lidos.
 

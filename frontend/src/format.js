@@ -23,6 +23,14 @@ export const ETAPAS = [
 ];
 export const etapa = (v) => ETAPAS.find((e) => e.valor === v) ?? ETAPAS[0];
 
+// Sites oficiais para emitir de novo, de graça, as certidões que saem pela internet.
+export const EMITIR_DOC = {
+  certidao_federal: { site: 'Receita Federal', url: 'https://servicos.receitafederal.gov.br/servico/certidoes/#/home' },
+  fgts: { site: 'Caixa (FGTS)', url: 'https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf' },
+  trabalhista: { site: 'TST', url: 'https://cndt-certidao.tst.jus.br/inicio.faces' },
+  cnpj: { site: 'Receita Federal', url: 'https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp' },
+};
+
 export const CATEGORIAS_DOC = {
   certidao_federal: 'Certidão federal (CND)',
   certidao_estadual: 'Certidão estadual',
