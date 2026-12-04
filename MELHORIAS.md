@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 04/12/2026 (rodada diária, 19h43)
+- **Aviso de certidão vencendo com o link para emitir:** o aviso no sino, no e-mail e no Telegram agora traz, embaixo de cada certidão federal, FGTS, trabalhista ou cartão CNPJ, o link do site oficial para emitir de novo de graça. Pelo celular, é só tocar no link.
+
 ## 03/12/2026 (rodada diária, 19h43)
 - **Documentos — "Emitir nova":** certidão federal, FGTS (CRF), trabalhista (CNDT) e cartão CNPJ ganharam um botão que abre o site oficial para emitir de novo, de graça (Receita Federal, Caixa e TST). O botão fica em destaque quando o documento está vencido ou perto de vencer. Ao adicionar um documento desses tipos, a janela também mostra o link.
 

@@ -3,6 +3,13 @@
 import { notificar } from './agentes.js';
 
 export const MARCOS = [30, 15, 7, 3, 1, 0, -1]; // -1 = venceu
+// Sites oficiais para emitir de novo, de graça (os mesmos do botão "Emitir nova" da página Documentos).
+export const EMITIR_DOC = {
+  certidao_federal: { site: 'Receita Federal', url: 'https://servicos.receitafederal.gov.br/servico/certidoes/#/home' },
+  fgts: { site: 'Caixa', url: 'https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf' },
+  trabalhista: { site: 'TST', url: 'https://cndt-certidao.tst.jus.br/inicio.faces' },
+  cnpj: { site: 'Receita Federal', url: 'https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp' },
+};
 const fmt = (d) => d.split('-').reverse().join('/');
 
 /** Em que marco o documento está (null = longe de vencer ou vencido há mais de 30 dias). */
@@ -23,7 +30,7 @@ function frase(d) {
 
 /** Cria os avisos do dia. `hoje` no formato AAAA-MM-DD (horário de Brasília). Devolve quantos usuários foram avisados. */
 export function avisarDocumentosVencendo(db, hoje) {
-  const docs = db.prepare(`SELECT d.id, d.usuario_id, d.nome, d.validade, e.razao_social AS empresa FROM documentos d
+  const docs = db.prepare(`SELECT d.id, d.usuario_id, d.nome, d.categoria, d.validade, e.razao_social AS empresa FROM documentos d
     LEFT JOIN empresas e ON e.id = d.empresa_id WHERE d.validade IS NOT NULL ORDER BY d.validade`).all();
   const ja = db.prepare('SELECT 1 FROM documento_avisos WHERE documento_id = ? AND marco = ?');
   const marcar = db.prepare("INSERT OR IGNORE INTO documento_avisos (documento_id, marco, enviado_em) VALUES (?, ?, datetime('now'))");
@@ -44,7 +51,8 @@ export function avisarDocumentosVencendo(db, hoje) {
       ? (lista[0].dias < 0 ? `Documento vencido: ${lista[0].nome}` : `Documento perto de vencer: ${lista[0].nome}`)
       : `${lista.length} documentos perto de vencer${urgentes ? ` (${urgentes} urgente(s))` : ''}`;
     const negocios = afetados.get(uid, hoje).n;
-    const linhas = lista.map((d) => `${frase(d)}${d.empresa ? ` · ${d.empresa}` : ''}`);
+    const linhas = lista.map((d) => `${frase(d)}${d.empresa ? ` · ${d.empresa}` : ''}`
+      + (EMITIR_DOC[d.categoria] ? `\n   Emitir de graça (${EMITIR_DOC[d.categoria].site}): ${EMITIR_DOC[d.categoria].url}` : ''));
     if (negocios) linhas.push(`\nVocê tem ${negocios} negócio(s) ativo(s): renove a tempo para continuar apto a participar.`);
     linhas.push('Depois de renovar, atualize a validade em Documentos.');
     notificar(db, { usuarioId: uid, agente: 'documentos', tipo: 'documento', titulo, mensagem: linhas.join('\n'), link: '/documentos' });

@@ -36,6 +36,8 @@ test('avisa no sino e no Telegram, uma vez por marco, agrupado por usuário', as
   assert.match(n[0].mensagem, /CRF FGTS: vence em 7 dias/);
   assert.match(n[0].mensagem, /1 negócio\(s\) ativo/);
   assert.doesNotMatch(n[0].mensagem, /Alvará|Contrato social/);
+  assert.match(n[0].mensagem, /Emitir de graça \(Caixa\): https:\/\/consulta-crf\.caixa\.gov\.br/);
+  assert.match(n[0].mensagem, /Emitir de graça \(Receita Federal\): https:\/\/servicos\.receitafederal\.gov\.br/);
 
   assert.equal(avisarDocumentosVencendo(db, '2026-11-19'), 0, 'não repete no mesmo marco');
   assert.equal(avisarDocumentosVencendo(db, '2026-11-20'), 1, 'CND entra no marco "hoje"');
@@ -48,4 +50,5 @@ test('avisa no sino e no Telegram, uma vez por marco, agrupado por usuário', as
   assert.equal(enviados[0].chat, '777');
   assert.match(enviados[0].html, /documentos perto de vencer/);
   assert.match(enviados[0].html, /#\/documentos/);
+  assert.match(enviados[0].html, /https:\/\/consulta-crf\.caixa\.gov\.br/);
 });
