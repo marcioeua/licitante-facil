@@ -52,7 +52,29 @@
             </q-card>
           </div>
         </div>
-        <q-table v-if="precos.itens.length" flat bordered class="lf-card" :rows="precos.itens" :columns="colPrecos" row-key="link" :pagination="{ rowsPerPage: 20 }">
+        <q-table v-if="precos.itens.length" flat bordered class="lf-card" :rows="precos.itens" :columns="colPrecos" row-key="link" :pagination="{ rowsPerPage: 20 }" :grid="$q.screen.lt.md">
+          <!-- Celular: um cartão por preço, com valor, vencedor e comprador à vista. -->
+          <template #item="p">
+            <div class="col-12 q-pa-xs">
+              <q-card flat bordered>
+                <q-card-section class="q-pb-sm">
+                  <div class="text-body2" style="white-space: normal">{{ p.row.descricao }}</div>
+                  <div class="row items-baseline q-mt-xs q-gutter-x-sm">
+                    <span class="text-h6 text-positive text-weight-bold">{{ brl2(p.row.valorUnitario) }}</span>
+                    <span class="text-caption text-grey-7">por {{ String(p.row.unidade ?? 'unidade').toLowerCase() }}<span v-if="p.row.quantidade != null"> · {{ Number(p.row.quantidade).toLocaleString('pt-BR') }} comprados</span></span>
+                  </div>
+                  <div class="text-caption q-mt-xs">
+                    <b>Vencedor:</b> <a href="#" class="text-primary" @click.prevent="verFornecedor(p.row.fornecedorNi, p.row.fornecedor)">{{ p.row.fornecedor ?? '—' }}</a>
+                    <q-badge v-if="p.row.porte" color="grey-3" text-color="grey-8" class="q-ml-xs">{{ p.row.porte }}</q-badge>
+                  </div>
+                  <div class="text-caption text-grey-7"><b>Comprador:</b> {{ p.row.orgao ?? '—' }}{{ p.row.uf ? ' · ' + p.row.uf : '' }} · {{ data(p.row.data) }}</div>
+                </q-card-section>
+                <q-card-actions v-if="p.row.link" class="q-pt-none">
+                  <q-btn flat dense no-caps size="sm" color="primary" icon="open_in_new" label="Ver no PNCP" :href="p.row.link" target="_blank" rel="noopener" />
+                </q-card-actions>
+              </q-card>
+            </div>
+          </template>
           <template #body-cell-descricao="p"><q-td :props="p" style="white-space: normal; min-width: 220px">{{ p.value }}</q-td></template>
           <template #body-cell-fornecedor="p">
             <q-td :props="p" style="white-space: normal">

@@ -129,7 +129,8 @@
       </div>
 
       <q-expansion-item class="q-mt-md lf-card bg-white" icon="table_view" label="Ver os dados em tabela">
-        <q-table flat :rows="m.fornecedores" :columns="colunas" row-key="ni" :pagination="{ rowsPerPage: 15 }" />
+        <q-table flat :rows="m.fornecedores" :columns="colunas" row-key="ni" :pagination="{ rowsPerPage: 15 }"
+          :visible-columns="$q.screen.lt.sm ? ['nome', 'valor', 'participacao'] : colunas.map((c) => c.name)" />
       </q-expansion-item>
     </template>
 

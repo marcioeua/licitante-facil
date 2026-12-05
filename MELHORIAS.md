@@ -2,6 +2,10 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 05/12/2026 (rodada diária, 19h43)
+- **Pesquisa de preços no celular:** em Histórico de compras → Pesquisa de preços, a tabela escondia à direita o vencedor, o comprador e o link do PNCP. No celular agora cada preço aparece em um cartão com o valor grande, a unidade, a quantidade, o vencedor (toque para ver a empresa), o comprador, a data e o botão "Ver no PNCP".
+- **Análise de mercado no celular:** a tabela de fornecedores mostra só Fornecedor, Valor e Participação na tela pequena, para caber sem arrastar para o lado.
+
 ## 05/12/2026
 - **Documentos cadastrados como "Outros":** o sistema reconhece o tipo pelo nome (ex.: "CND Fgts" → FGTS, "Certidão Negativa de Débitos Trabalhistas" → trabalhista, "Certidao-federal" → federal). Assim o botão **Emitir nova** e o link no aviso do Telegram aparecem sem precisar mudar o tipo. Ao adicionar um arquivo novo, o tipo também já vem sugerido pelo nome.
 - **Documentos no celular:** a tabela escondia à direita a validade, a situação e os botões (Emitir nova, editar, apagar). No celular agora cada documento aparece em um cartão com tudo à vista e o botão **Emitir nova** bem visível (azul quando está vencendo ou vencido).
