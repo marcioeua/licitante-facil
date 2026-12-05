@@ -21,17 +21,17 @@
               <div class="row items-start no-wrap">
                 <div class="col">
                   <div class="text-weight-bold">{{ p.row.nome }}</div>
-                  <div class="text-caption text-grey-7">{{ CATEGORIAS_DOC[p.row.categoria] }}<span v-if="p.row.empresa_nome"> · {{ p.row.empresa_nome }}</span></div>
+                  <div class="text-caption text-grey-7">{{ tipoDoc(p.row) }}<span v-if="p.row.empresa_nome"> · {{ p.row.empresa_nome }}</span></div>
                 </div>
                 <q-badge :color="status[p.row.status].cor" :label="status[p.row.status].nome" />
               </div>
               <div class="text-body2 q-mt-xs">Validade: <b>{{ p.row.validade ? data(p.row.validade) : '—' }}</b></div>
             </q-card-section>
             <q-card-actions class="q-pt-none">
-              <q-btn v-if="EMITIR_DOC[p.row.categoria]" unelevated no-caps dense size="md" padding="4px 12px"
+              <q-btn v-if="emitir(p.row)" unelevated no-caps dense size="md" padding="4px 12px"
                 :color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'primary' : 'grey-3'"
                 :text-color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'white' : 'grey-9'"
-                icon="open_in_new" :label="`Emitir nova (${EMITIR_DOC[p.row.categoria].site})`" :href="EMITIR_DOC[p.row.categoria].url" target="_blank" rel="noopener" />
+                icon="open_in_new" :label="`Emitir nova (${emitir(p.row).site})`" :href="emitir(p.row).url" target="_blank" rel="noopener" />
               <q-space />
               <q-btn v-if="p.row.arquivo_nome" flat round dense icon="download" :href="`/api/documentos/${p.row.id}/arquivo`" aria-label="Baixar" />
               <q-btn flat round dense icon="edit" aria-label="Editar" @click="editar(p.row)" />
@@ -45,9 +45,9 @@
       </template>
       <template #body-cell-acoes="p">
         <q-td :props="p" class="text-right">
-          <q-btn v-if="EMITIR_DOC[p.row.categoria]" flat dense no-caps :color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'primary' : 'grey-7'"
-            icon="open_in_new" :label="$q.screen.gt.xs ? 'Emitir nova' : ''" :href="EMITIR_DOC[p.row.categoria].url" target="_blank" rel="noopener">
-            <q-tooltip>Emitir de graça no site oficial: {{ EMITIR_DOC[p.row.categoria].site }}</q-tooltip>
+          <q-btn v-if="emitir(p.row)" flat dense no-caps :color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'primary' : 'grey-7'"
+            icon="open_in_new" :label="$q.screen.gt.xs ? 'Emitir nova' : ''" :href="emitir(p.row).url" target="_blank" rel="noopener">
+            <q-tooltip>Emitir de graça no site oficial: {{ emitir(p.row).site }}</q-tooltip>
           </q-btn>
           <q-btn v-if="p.row.arquivo_nome" flat round dense icon="download" :href="`/api/documentos/${p.row.id}/arquivo`" />
           <q-btn flat round dense icon="edit" @click="editar(p.row)" />
@@ -62,7 +62,7 @@
         <q-form @submit="salvar">
           <q-card-section class="q-gutter-md">
             <q-file v-if="!form.id" v-model="form.arquivo" outlined label="Arquivo (PDF, imagem, DOC...)" max-file-size="26214400"
-              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.odt,.zip" @update:model-value="(f) => !form.nome && f && (form.nome = f.name.replace(/\.[^.]+$/, ''))">
+              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.odt,.zip" @update:model-value="(f) => { if (f && !form.nome) form.nome = f.name.replace(/\.[^.]+$/, ''); if (f && form.categoria === 'outros') form.categoria = categoriaPeloNome(form.nome) ?? 'outros'; }">
               <template #prepend><q-icon name="attach_file" /></template>
             </q-file>
             <q-input v-model="form.nome" outlined label="Nome" :rules="[(v) => !!v || 'Obrigatório']" />
@@ -91,7 +91,12 @@ import { useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { api } from 'boot/axios';
 import { useFiltros } from 'stores/filtros';
-import { CATEGORIAS_DOC, EMITIR_DOC, data } from 'src/format';
+import { CATEGORIAS_DOC, EMITIR_DOC, categoriaPeloNome, data } from 'src/format';
+
+// Documento cadastrado como "Outros": usa o tipo provável pelo nome (ex.: "CND Fgts" → FGTS).
+const categoriaEfetiva = (d) => (d.categoria && d.categoria !== 'outros' ? d.categoria : categoriaPeloNome(d.nome) ?? 'outros');
+const emitir = (d) => EMITIR_DOC[categoriaEfetiva(d)];
+const tipoDoc = (d) => CATEGORIAS_DOC[categoriaEfetiva(d)] ?? CATEGORIAS_DOC[d.categoria];
 
 const $q = useQuasar();
 const filtros = useFiltros();
@@ -109,7 +114,7 @@ const status = {
 };
 const colunas = [
   { name: 'nome', label: 'Documento', field: 'nome', align: 'left', sortable: true },
-  { name: 'categoria', label: 'Tipo', field: (r) => CATEGORIAS_DOC[r.categoria], align: 'left', sortable: true },
+  { name: 'categoria', label: 'Tipo', field: (r) => tipoDoc(r), align: 'left', sortable: true },
   { name: 'empresa', label: 'Empresa', field: 'empresa_nome', align: 'left' },
   { name: 'validade', label: 'Validade', field: 'validade', format: data, sortable: true },
   { name: 'status', label: 'Situação', field: 'status' },

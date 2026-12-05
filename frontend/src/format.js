@@ -31,6 +31,19 @@ export const EMITIR_DOC = {
   cnpj: { site: 'Receita Federal', url: 'https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp' },
 };
 
+/** Tipo provável pelo nome do documento (para quem cadastrou como "Outros"), ex.: "CND Fgts" → fgts. */
+export function categoriaPeloNome(nome) {
+  const t = String(nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/fgts|\bcrf\b/.test(t)) return 'fgts';
+  if (/trabalhist|\bcndt\b|\bcdt\b/.test(t)) return 'trabalhista';
+  if (/federa|receita|pgfn|uniao/.test(t)) return 'certidao_federal';
+  if (/municip|prefeitura/.test(t)) return 'certidao_municipal';
+  if (/estadua|sefaz/.test(t)) return 'certidao_estadual';
+  if (/falenc|recuperacao judicial/.test(t)) return 'falencia';
+  if (/cartao cnpj|comprovante.*cnpj|^cnpj\b/.test(t)) return 'cnpj';
+  return null;
+}
+
 export const CATEGORIAS_DOC = {
   certidao_federal: 'Certidão federal (CND)',
   certidao_estadual: 'Certidão estadual',

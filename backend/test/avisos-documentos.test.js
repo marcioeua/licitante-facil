@@ -5,6 +5,16 @@ const { avisarDocumentosVencendo, marcoDoDocumento } = await import('../src/serv
 const { enviarNotificacoesPorTelegram } = await import('../src/services/telegram.js');
 const { querTelegram } = await import('../src/services/agentes.js');
 
+test('reconhece o tipo pelo nome quando cadastrado como "Outros"', async () => {
+  const { categoriaPeloNome } = await import('../src/services/avisosDocumentos.js');
+  assert.equal(categoriaPeloNome('CND Fgts'), 'fgts');
+  assert.equal(categoriaPeloNome('CERTIDÃO NEGATIVA DE DÉBITOS TRABALHISTAS'), 'trabalhista');
+  assert.equal(categoriaPeloNome('CDT'), 'trabalhista');
+  assert.equal(categoriaPeloNome('Certidao-federal'), 'certidao_federal');
+  assert.equal(categoriaPeloNome('Certidão Negativa Municipal'), null);
+  assert.equal(categoriaPeloNome('Contrato social'), null);
+});
+
 test('marcos de vencimento', () => {
   const h = '2026-11-19';
   assert.equal(marcoDoDocumento('2026-12-30', h), null, 'longe');
@@ -22,7 +32,7 @@ test('avisa no sino e no Telegram, uma vez por marco, agrupado por usuário', as
   db.prepare("INSERT INTO usuarios (nome, email, senha_hash, telegram_chat_id, telegram_ativo, telegram_desde) VALUES ('M', 'm@e.com', 'x', '777', 1, datetime('now', '-1 day'))").run();
   const uid = db.prepare('SELECT id FROM usuarios').get().id;
   const doc = db.prepare('INSERT INTO documentos (usuario_id, nome, categoria, validade) VALUES (?, ?, ?, ?)');
-  doc.run(uid, 'CRF FGTS', 'fgts', '2026-11-26');
+  doc.run(uid, 'CRF FGTS', 'outros', '2026-11-26');
   doc.run(uid, 'CND Federal', 'certidao_federal', '2026-11-20');
   doc.run(uid, 'Contrato social', 'contrato_social', null);
   doc.run(uid, 'Alvará', 'alvara', '2027-05-01');

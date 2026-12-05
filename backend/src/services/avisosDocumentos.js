@@ -10,6 +10,16 @@ export const EMITIR_DOC = {
   trabalhista: { site: 'TST', url: 'https://cndt-certidao.tst.jus.br/inicio.faces' },
   cnpj: { site: 'Receita Federal', url: 'https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp' },
 };
+/** Tipo provável pelo nome (para documentos cadastrados como "Outros"), igual ao da página Documentos. */
+export function categoriaPeloNome(nome) {
+  const t = String(nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/fgts|\bcrf\b/.test(t)) return 'fgts';
+  if (/trabalhist|\bcndt\b|\bcdt\b/.test(t)) return 'trabalhista';
+  if (/federa|receita|pgfn|uniao/.test(t)) return 'certidao_federal';
+  if (/cartao cnpj|comprovante.*cnpj|^cnpj\b/.test(t)) return 'cnpj';
+  return null;
+}
+const emitirDe = (d) => EMITIR_DOC[d.categoria] ?? ((!d.categoria || d.categoria === 'outros') ? EMITIR_DOC[categoriaPeloNome(d.nome)] : undefined);
 const fmt = (d) => d.split('-').reverse().join('/');
 
 /** Em que marco o documento está (null = longe de vencer ou vencido há mais de 30 dias). */
@@ -52,7 +62,7 @@ export function avisarDocumentosVencendo(db, hoje) {
       : `${lista.length} documentos perto de vencer${urgentes ? ` (${urgentes} urgente(s))` : ''}`;
     const negocios = afetados.get(uid, hoje).n;
     const linhas = lista.map((d) => `${frase(d)}${d.empresa ? ` · ${d.empresa}` : ''}`
-      + (EMITIR_DOC[d.categoria] ? `\n   Emitir de graça (${EMITIR_DOC[d.categoria].site}): ${EMITIR_DOC[d.categoria].url}` : ''));
+      + (emitirDe(d) ? `\n   Emitir de graça (${emitirDe(d).site}): ${emitirDe(d).url}` : ''));
     if (negocios) linhas.push(`\nVocê tem ${negocios} negócio(s) ativo(s): renove a tempo para continuar apto a participar.`);
     linhas.push('Depois de renovar, atualize a validade em Documentos.');
     notificar(db, { usuarioId: uid, agente: 'documentos', tipo: 'documento', titulo, mensagem: linhas.join('\n'), link: '/documentos' });
