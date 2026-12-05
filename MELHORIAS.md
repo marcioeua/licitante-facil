@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 05/12/2026
+- **Documentos no celular:** a tabela escondia à direita a validade, a situação e os botões (Emitir nova, editar, apagar). No celular agora cada documento aparece em um cartão com tudo à vista e o botão **Emitir nova** bem visível (azul quando está vencendo ou vencido).
+
 ## 04/12/2026 (rodada diária, 19h43)
 - **Aviso de certidão vencendo com o link para emitir:** o aviso no sino, no e-mail e no Telegram agora traz, embaixo de cada certidão federal, FGTS, trabalhista ou cartão CNPJ, o link do site oficial para emitir de novo de graça. Pelo celular, é só tocar no link.
 

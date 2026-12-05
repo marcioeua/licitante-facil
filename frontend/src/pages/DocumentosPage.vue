@@ -1,5 +1,5 @@
 <template>
-  <q-page padding>
+  <q-page padding style="padding-bottom: 88px">
     <div class="row items-center q-mb-md q-gutter-sm">
       <div class="text-h5 text-weight-bold col">Documentos</div>
       <q-select v-model="empresaFiltro" :options="filtros.empresas" option-value="id" option-label="razao_social" emit-value map-options
@@ -11,8 +11,35 @@
       <q-icon name="notifications_active" color="primary" /> Avisamos quando um documento estiver perto de vencer: <b>30, 15, 7, 3 e 1 dia antes, no dia e se vencer</b>,
       no sino e no Telegram (se conectado em <router-link :to="{ name: 'agentes' }">Agentes</router-link>). Para isso, preencha a <b>validade</b> de cada documento.
     </div>
-    <q-table flat bordered class="lf-card" :rows="docs" :columns="colunas" row-key="id" :pagination="{ rowsPerPage: 25 }"
+    <q-table flat bordered class="lf-card" :rows="docs" :columns="colunas" row-key="id" :pagination="{ rowsPerPage: 25 }" :grid="$q.screen.lt.md"
       no-data-label="Nenhum documento. Adicione certidões, contrato social e atestados para não perder prazos.">
+      <!-- Celular: um cartão por documento, com validade, situação e botões à vista. -->
+      <template #item="p">
+        <div class="col-12 q-pa-xs">
+          <q-card flat bordered>
+            <q-card-section class="q-pb-xs">
+              <div class="row items-start no-wrap">
+                <div class="col">
+                  <div class="text-weight-bold">{{ p.row.nome }}</div>
+                  <div class="text-caption text-grey-7">{{ CATEGORIAS_DOC[p.row.categoria] }}<span v-if="p.row.empresa_nome"> · {{ p.row.empresa_nome }}</span></div>
+                </div>
+                <q-badge :color="status[p.row.status].cor" :label="status[p.row.status].nome" />
+              </div>
+              <div class="text-body2 q-mt-xs">Validade: <b>{{ p.row.validade ? data(p.row.validade) : '—' }}</b></div>
+            </q-card-section>
+            <q-card-actions class="q-pt-none">
+              <q-btn v-if="EMITIR_DOC[p.row.categoria]" unelevated no-caps dense size="md" padding="4px 12px"
+                :color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'primary' : 'grey-3'"
+                :text-color="p.row.status === 'vencido' || p.row.status === 'vencendo' ? 'white' : 'grey-9'"
+                icon="open_in_new" :label="`Emitir nova (${EMITIR_DOC[p.row.categoria].site})`" :href="EMITIR_DOC[p.row.categoria].url" target="_blank" rel="noopener" />
+              <q-space />
+              <q-btn v-if="p.row.arquivo_nome" flat round dense icon="download" :href="`/api/documentos/${p.row.id}/arquivo`" aria-label="Baixar" />
+              <q-btn flat round dense icon="edit" aria-label="Editar" @click="editar(p.row)" />
+              <q-btn flat round dense icon="delete" color="negative" aria-label="Apagar" @click="remover(p.row)" />
+            </q-card-actions>
+          </q-card>
+        </div>
+      </template>
       <template #body-cell-status="p">
         <q-td :props="p"><q-badge :color="status[p.value].cor" :label="status[p.value].nome" /></q-td>
       </template>
