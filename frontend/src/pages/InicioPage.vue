@@ -8,6 +8,13 @@
     </q-banner>
     <div v-else-if="!d" class="row q-col-gutter-md"><div v-for="i in 4" :key="i" class="col-12 col-md-3"><q-skeleton height="96px" /></div></div>
     <template v-if="d">
+      <!-- Telegram desligado: perde os avisos e o "Esqueci minha senha". -->
+      <q-banner v-if="telegram && telegram.servidor && !(telegram.conectado && telegram.ativo)" rounded class="bg-amber-1 text-grey-9 q-mb-md">
+        <template #avatar><q-icon name="send" color="primary" /></template>
+        <b>Conecte o Telegram.</b> Você recebe no celular as licitações novas, os editais lidos e os documentos perto de vencer.
+        Ele também é usado para <b>recuperar a senha</b> se você esquecer.
+        <template #action><q-btn unelevated no-caps color="primary" label="Conectar agora" :to="{ name: 'agentes' }" /></template>
+      </q-banner>
       <div class="row q-col-gutter-md q-mb-md">
         <div class="col-6 col-md-3" v-for="k in kpis" :key="k.nome">
           <q-card flat bordered class="lf-card full-height cursor-pointer" @click="$router.push(k.to)">
@@ -113,5 +120,10 @@ async function carregar() {
     carregando.value = false;
   }
 }
-onMounted(carregar);
+// Situação do Telegram (para lembrar de conectar). Falha aqui não atrapalha o painel.
+const telegram = ref(null);
+onMounted(() => {
+  carregar();
+  api.get('/telegram', { silencioso: true }).then((r) => { telegram.value = r.data; }).catch(() => {});
+});
 </script>

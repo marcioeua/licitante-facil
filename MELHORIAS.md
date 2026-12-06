@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 06/12/2026 (rodada diária, 19h43)
+- **Lembrete para conectar o Telegram:** se o Telegram estiver desligado, a tela Início mostra um aviso com o botão "Conectar agora" (leva para Agentes). Sem ele você perde os avisos no celular e o "Esqueci minha senha". Some sozinho quando o Telegram está conectado.
+
 ## 06/12/2026
 - **Esqueci minha senha (pelo Telegram):** na tela de entrar, o botão "Esqueci minha senha" manda um link para o Telegram já conectado à conta. O link vale 15 minutos e só funciona uma vez; ao tocar, você escolhe a senha nova e já entra no sistema. Seguro: o link só vai para o Telegram da própria conta, a resposta na tela é sempre a mesma (não revela quais e-mails têm conta) e há limite de pedidos.
 
