@@ -437,6 +437,7 @@ CREATE TABLE IF NOT EXISTS empresas_cadastro (cnpj TEXT PRIMARY KEY, dados TEXT 
 CREATE TABLE IF NOT EXISTS vitorias_cache (cnpj TEXT NOT NULL, janela TEXT NOT NULL, dados TEXT NOT NULL, buscado_em TEXT NOT NULL, PRIMARY KEY (cnpj, janela));
 
 -- Itens desertos/fracassados já avisados a cada usuário (pelos alertas).
+CREATE TABLE IF NOT EXISTS senha_tokens (token_hash TEXT PRIMARY KEY, usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, expira_em INTEGER NOT NULL, usado_em TEXT);
 CREATE TABLE IF NOT EXISTS desertas_avisadas (usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, compra_controle TEXT NOT NULL, numero_item INTEGER NOT NULL, avisado_em TEXT NOT NULL, PRIMARY KEY (usuario_id, compra_controle, numero_item));
 
 -- Avisos de vencimento já enviados (um por documento em cada marco: 30, 15, 7, 3, 1, 0 dias e vencido).

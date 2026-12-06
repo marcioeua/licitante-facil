@@ -1,6 +1,18 @@
 import { hashSenha, conferirSenha, criarToken } from '../services/auth.js';
 import { httpError, COOKIE } from '../http.js';
 import { config } from '../config.js';
+import { randomBytes, createHash } from 'node:crypto';
+
+// Esqueci minha senha: link de uso único, válido por 15 minutos, enviado SÓ para o Telegram já ligado à conta.
+const VALIDADE_LINK_MS = 15 * 60 * 1000;
+const pedidosSenha = new Map(); // chave -> horários dos pedidos (limite contra abuso)
+const hashLink = (t) => createHash('sha256').update(String(t)).digest('hex');
+// Endereço do sistema: nunca vem do pedido (um golpista poderia trocar o "Host" para receber o link).
+function enderecoDoSistema() {
+  if (/^https?:\/\//.test(config.appUrl ?? '')) return config.appUrl.replace(/\/$/, '');
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
+  return null;
+}
 
 const cookieOpts = () => ({
   path: '/',
@@ -18,7 +30,7 @@ function contar(chave, agora) {
   erros.set(chave, lista);
   return lista;
 }
-export function _limparTentativas() { erros.clear(); }
+export function _limparTentativas() { erros.clear(); pedidosSenha.clear(); }
 
 export default async function (app) {
   const { db } = app;
@@ -100,6 +112,62 @@ export default async function (app) {
     if (!u || !conferirSenha(req.body.atual, u.senha_hash)) throw httpError(400, 'A senha atual está incorreta.');
     db.prepare('UPDATE usuarios SET senha_hash = ? WHERE id = ?').run(hashSenha(req.body.nova), req.usuarioId);
     return { ok: true };
+  });
+
+  // Pede o link de nova senha. A resposta é sempre a mesma, para não revelar quais e-mails têm conta.
+  app.post('/esqueci', {
+    schema: { body: { type: 'object', required: ['email'], properties: { email: { type: 'string', maxLength: 200 } } } },
+  }, async (req) => {
+    const resposta = { ok: true, mensagem: 'Se este e-mail tiver uma conta com o Telegram conectado, enviamos agora um link para criar uma senha nova. Abra o Telegram.' };
+    const agora = Date.now();
+    const email = req.body.email.trim().toLowerCase();
+    const recentes = (k) => { const l = (pedidosSenha.get(k) ?? []).filter((t) => agora - t < 60 * 60 * 1000); pedidosSenha.set(k, l); return l; };
+    if (recentes(`e:${email}`).length >= 3 || recentes(`ip:${req.ip}`).length >= 10) {
+      throw httpError(429, 'Muitos pedidos de nova senha. Espere uma hora e tente de novo.');
+    }
+    recentes(`e:${email}`).push(agora); recentes(`ip:${req.ip}`).push(agora);
+    const u = db.prepare('SELECT id, nome, telegram_chat_id, telegram_ativo FROM usuarios WHERE email = ? COLLATE NOCASE').get(email);
+    const base = enderecoDoSistema();
+    if (!u || !u.telegram_chat_id || !u.telegram_ativo || !app.telegram || !base) {
+      if (u && base) req.log.info({ usuario: u.id }, 'esqueci a senha: conta sem Telegram conectado');
+      return resposta;
+    }
+    const token = randomBytes(32).toString('base64url');
+    db.prepare('DELETE FROM senha_tokens WHERE usuario_id = ? OR expira_em < ?').run(u.id, agora);
+    db.prepare('INSERT INTO senha_tokens (token_hash, usuario_id, expira_em) VALUES (?, ?, ?)').run(hashLink(token), u.id, agora + VALIDADE_LINK_MS);
+    const link = `${base}/#/redefinir-senha?t=${token}`;
+    try {
+      await app.telegram.enviarTexto(u.telegram_chat_id,
+        `🔑 <b>Criar uma senha nova</b>\n\nAlguém (provavelmente você) pediu para trocar a senha do Busca Pregão IA.\n\n`
+        + `<a href="${link}">Toque aqui para escolher a senha nova</a>\n\nO link vale por 15 minutos e só funciona uma vez. `
+        + 'Se não foi você, ignore esta mensagem: sua senha continua a mesma.',
+        link.startsWith('https://') ? { teclado: [[{ text: '🔑 Escolher senha nova', url: link }]] } : {});
+    } catch (e) {
+      req.log.warn({ err: e.message }, 'esqueci a senha: falha ao enviar no Telegram');
+    }
+    return resposta;
+  });
+
+  // Troca a senha com o link recebido no Telegram e já entra no sistema.
+  app.post('/redefinir', {
+    schema: {
+      body: {
+        type: 'object', required: ['token', 'senha'],
+        properties: { token: { type: 'string', minLength: 20, maxLength: 200 }, senha: { type: 'string', minLength: 8, maxLength: 200 } },
+      },
+    },
+  }, async (req, reply) => {
+    const t = db.prepare('SELECT * FROM senha_tokens WHERE token_hash = ?').get(hashLink(req.body.token));
+    if (!t || t.usado_em || t.expira_em < Date.now()) {
+      throw httpError(400, 'Este link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".');
+    }
+    db.prepare('UPDATE usuarios SET senha_hash = ? WHERE id = ?').run(hashSenha(req.body.senha), t.usuario_id);
+    db.prepare("UPDATE senha_tokens SET usado_em = datetime('now') WHERE token_hash = ?").run(t.token_hash);
+    db.prepare('DELETE FROM senha_tokens WHERE usuario_id = ? AND usado_em IS NULL').run(t.usuario_id);
+    const u = db.prepare('SELECT id, nome, email FROM usuarios WHERE id = ?').get(t.usuario_id);
+    for (const k of [...erros.keys()]) if (k === `e:${u.email.toLowerCase()}`) erros.delete(k);
+    reply.setCookie(COOKIE, criarToken(u.id), cookieOpts());
+    return u;
   });
 
   app.get('/me', async (req) => {

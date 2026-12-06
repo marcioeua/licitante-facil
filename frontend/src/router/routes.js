@@ -34,5 +34,6 @@ export default [
     ],
   },
   { path: '/entrar', name: 'login', meta: { publica: true }, component: () => import('pages/LoginPage.vue') },
+  { path: '/redefinir-senha', name: 'redefinir-senha', meta: { publica: true, sempre: true }, component: () => import('pages/RedefinirSenhaPage.vue') },
   { path: '/:catchAll(.*)*', redirect: '/' },
 ];

@@ -2,6 +2,9 @@
 
 Registro das melhorias feitas por conta própria (rodada diária e ajustes), em linguagem simples.
 
+## 06/12/2026
+- **Esqueci minha senha (pelo Telegram):** na tela de entrar, o botão "Esqueci minha senha" manda um link para o Telegram já conectado à conta. O link vale 15 minutos e só funciona uma vez; ao tocar, você escolhe a senha nova e já entra no sistema. Seguro: o link só vai para o Telegram da própria conta, a resposta na tela é sempre a mesma (não revela quais e-mails têm conta) e há limite de pedidos.
+
 ## 05/12/2026 (rodada diária, 19h43)
 - **Pesquisa de preços no celular:** em Histórico de compras → Pesquisa de preços, a tabela escondia à direita o vencedor, o comprador e o link do PNCP. No celular agora cada preço aparece em um cartão com o valor grande, a unidade, a quantidade, o vencedor (toque para ver a empresa), o comprador, a data e o botão "Ver no PNCP".
 - **Análise de mercado no celular:** a tabela de fornecedores mostra só Fornecedor, Valor e Participação na tela pequena, para caber sem arrastar para o lado.

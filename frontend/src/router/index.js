@@ -11,7 +11,7 @@ const TITULOS = {
   alertas: 'Alertas', empresas: 'Empresas', pagometro: 'Termômetro de Pagamento', historico: 'Histórico de compras',
   mercado: 'Análise de mercado', 'analise-empresas': 'Análise de empresas', agentes: 'Agentes', chat: 'Busca no Chat', assistente: 'Assistente IA',
   juridico: 'Peças jurídicas', 'uso-ia': 'Uso da IA', salas: 'Sala de disputa', orgaos: 'Órgãos', orgao: 'Órgão',
-  'como-usar': 'Como usar', login: 'Entrar',
+  'como-usar': 'Como usar', login: 'Entrar', 'redefinir-senha': 'Criar senha nova',
 };
 
 export default defineRouter(() => {
@@ -24,7 +24,7 @@ export default defineRouter(() => {
     const auth = useAuth();
     await auth.carregar();
     if (!to.meta.publica && !auth.usuario) return { name: 'login', query: { volta: to.fullPath } };
-    if (to.meta.publica && auth.usuario) return { name: 'inicio' };
+    if (to.meta.publica && !to.meta.sempre && auth.usuario) return { name: 'inicio' };
   });
   // Nome da página na aba do navegador (ajuda quem trabalha com várias abas abertas).
   router.afterEach((to) => {
