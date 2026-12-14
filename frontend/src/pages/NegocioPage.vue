@@ -65,7 +65,7 @@
           <q-card-section class="text-h6 q-pb-none">Licitação</q-card-section>
           <q-list dense>
             <q-item><q-item-section><q-item-label caption>Valor estimado</q-item-label>{{ brl(n.valor_estimado) }}</q-item-section></q-item>
-            <q-item><q-item-section><q-item-label caption>Propostas até</q-item-label>{{ dataHora(n.data_encerramento) }}</q-item-section></q-item>
+            <q-item><q-item-section><q-item-label caption>Propostas até</q-item-label>{{ n.data_encerramento ? dataHora(n.data_encerramento) : (n.visivel_ate ? 'Confira no portal (o PNCP não informou)' : '—') }}</q-item-section></q-item>
             <q-item><q-item-section><q-item-label caption>Número</q-item-label>{{ n.numero_compra }}/{{ n.ano_compra }}</q-item-section></q-item>
           </q-list>
           <q-card-actions>

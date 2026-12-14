@@ -50,7 +50,11 @@ import PagometroCard from 'components/PagometroCard.vue';
 const route = useRoute();
 const router = useRouter();
 const op = ref(null);
-const encerrada = computed(() => !!op.value && (!op.value.data_encerramento || new Date(op.value.data_encerramento) < new Date()));
+const encerrada = computed(() => {
+  if (!op.value) return false;
+  const fim = op.value.data_encerramento || op.value.visivel_ate;
+  return !fim || new Date(fim) < new Date();
+});
 const salvando = ref(false);
 const enviando = ref('');
 const canais = ref({ telegram: false, whatsapp: false });
@@ -82,7 +86,7 @@ const campos = computed(() => [
   { nome: 'Valor estimado', valor: brl(op.value.valor_estimado) },
   { nome: 'Publicação', valor: dataHora(op.value.data_publicacao) },
   { nome: 'Início das propostas', valor: dataHora(op.value.data_abertura) },
-  { nome: 'Fim das propostas', valor: dataHora(op.value.data_encerramento) },
+  { nome: 'Fim das propostas', valor: op.value.data_encerramento ? dataHora(op.value.data_encerramento) : (op.value.visivel_ate ? 'Confira no portal (o PNCP não informou)' : null) },
   { nome: 'Nº de controle PNCP', valor: op.value.numero_controle_pncp },
 ]);
 

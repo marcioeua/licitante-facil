@@ -86,7 +86,7 @@ export function pontuar(db, op, alerta, agora = new Date()) {
   else if (cobertura > 0) motivos.push('Objeto tem parte das palavras do alerta');
   // 2) Tempo para preparar a proposta (até 20).
   const dias = op.data_encerramento ? (new Date(op.data_encerramento) - agora) / 86400000 : null;
-  if (dias == null) { nota += 10; motivos.push('Prazo de propostas não informado'); }
+  if (dias == null) { nota += 10; motivos.push(op.visivel_ate ? 'Dispensa eletrônica: confira o prazo no portal (o PNCP não informou)' : 'Prazo de propostas não informado'); }
   else if (dias >= 5) { nota += 20; motivos.push(`${Math.floor(dias)} dias para preparar a proposta`); }
   else if (dias >= 2) { nota += 10; motivos.push(`Prazo curto: ${Math.floor(dias)} dias`); }
   else motivos.push('Prazo muito curto (menos de 2 dias)');
@@ -116,13 +116,16 @@ const AGORA_LOCAL = "strftime('%Y-%m-%dT%H:%M:%S','now','localtime')";
  */
 export function arquivarVencidas(db, uid = null) {
   return db.prepare(`UPDATE negocios SET arquivado = 1, atualizado_em = datetime('now'),
-      notas = trim(coalesce(notas, '') || char(10) || (SELECT CASE WHEN o.data_encerramento IS NULL
+      notas = trim(coalesce(notas, '') || char(10) || (SELECT CASE WHEN o.data_encerramento IS NULL AND o.visivel_ate IS NOT NULL
+          THEN 'Arquivado automaticamente: dispensa eletrônica publicada há mais de 7 dias (o PNCP não informou o prazo; confira no portal se ainda está aberta).'
+          WHEN o.data_encerramento IS NULL
           THEN 'Arquivado automaticamente: esta compra não recebe propostas (contratação direta já decidida, sem prazo de propostas no PNCP).'
           ELSE 'Arquivado automaticamente: o prazo de propostas terminou em '
             || substr(o.data_encerramento, 9, 2) || '/' || substr(o.data_encerramento, 6, 2) || '/' || substr(o.data_encerramento, 1, 4) || '.' END
         FROM oportunidades o WHERE o.id = negocios.oportunidade_id))
     WHERE arquivado = 0 AND etapa = 'triagem' ${uid ? 'AND usuario_id = ?' : ''}
-      AND oportunidade_id IN (SELECT id FROM oportunidades WHERE data_encerramento IS NULL OR data_encerramento < ${AGORA_LOCAL})`)
+      AND oportunidade_id IN (SELECT id FROM oportunidades WHERE coalesce(data_encerramento, visivel_ate) IS NULL
+        OR coalesce(data_encerramento, visivel_ate) < ${AGORA_LOCAL})`)
     .run(...(uid ? [uid] : [])).changes;
 }
 

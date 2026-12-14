@@ -515,6 +515,7 @@ const MIGRACOES = [
   'ALTER TABLE ia_uso ADD COLUMN cache_write_tokens INTEGER',
   'ALTER TABLE ia_uso ADD COLUMN modelo TEXT',
   'ALTER TABLE ia_uso ADD COLUMN referencia TEXT',
+  'ALTER TABLE oportunidades ADD COLUMN visivel_ate TEXT',
   'ALTER TABLE usuarios ADD COLUMN telegram_chat_id TEXT',
   'ALTER TABLE usuarios ADD COLUMN telegram_ativo INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE usuarios ADD COLUMN telegram_codigo TEXT',

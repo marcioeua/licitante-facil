@@ -35,7 +35,7 @@
                 </q-item-section>
                 <q-item-section side class="text-right">
                   <div class="text-weight-medium text-dark">{{ brl(a.valor_estimado) }}</div>
-                  <div class="text-caption">até {{ dataHora(a.data_encerramento) }}</div>
+                  <div class="text-caption">{{ a.data_encerramento ? `até ${dataHora(a.data_encerramento)}` : 'prazo: confira no portal' }}</div>
                 </q-item-section>
               </q-item>
             </q-list>

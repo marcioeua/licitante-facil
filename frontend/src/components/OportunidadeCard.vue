@@ -18,7 +18,10 @@
     </q-card-section>
     <q-card-section class="row items-center q-pt-none q-col-gutter-sm text-body2">
       <div class="col-12 col-sm"><span class="text-grey-7">Valor estimado</span><br /><b>{{ brl(op.valor_estimado) }}</b></div>
-      <div class="col-12 col-sm"><span class="text-grey-7">Propostas até</span><br /><b>{{ dataHora(op.data_encerramento) }}</b></div>
+      <div class="col-12 col-sm"><span class="text-grey-7">Propostas até</span><br />
+        <b v-if="op.data_encerramento">{{ dataHora(op.data_encerramento) }}</b>
+        <b v-else-if="op.visivel_ate" class="text-orange-9">Confira no portal<q-tooltip>Dispensa eletrônica: o portal não informou o prazo ao PNCP. Abra a licitação e veja a data no sistema de origem.</q-tooltip></b>
+        <b v-else>—</b></div>
       <div class="col-12 col-sm-auto">
         <q-btn v-if="op.negocio_id" flat no-caps color="positive" icon="check_circle" :label="etapa(op.negocio_etapa).nome"
           :to="{ name: 'negocio', params: { id: op.negocio_id } }" />
@@ -39,7 +42,9 @@ const props = defineProps({ op: { type: Object, required: true } });
 const emit = defineEmits(['adicionado']);
 const salvando = ref(false);
 const prazo = computed(() => diasAte(props.op.data_encerramento));
-const encerrada = computed(() => !props.op.data_encerramento || new Date(props.op.data_encerramento) < new Date());
+// Sem prazo no PNCP: dispensa eletrônica de portal (visivel_ate) continua aberta até 7 dias após publicada.
+const fimPropostas = computed(() => props.op.data_encerramento || props.op.visivel_ate);
+const encerrada = computed(() => !fimPropostas.value || new Date(fimPropostas.value) < new Date());
 const pag = computed(() => ({
   baixo: { cor: 'positive', rotulo: 'Paga em dia' },
   medio: { cor: 'orange-8', rotulo: 'Pagamento: atenção' },

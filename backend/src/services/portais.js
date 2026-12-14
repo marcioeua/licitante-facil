@@ -29,3 +29,14 @@ export function portalDoLink(link) {
     return null;
   }
 }
+
+// Dispensa eletrônica aberta em plataforma de disputa que não informou o prazo ao PNCP
+// (ex.: Portal de Compras Públicas manda "DE-..." sem data de encerramento). Contratação direta já
+// decidida não tem link de plataforma de disputa (ou usa sistema de "compra direta" do próprio estado).
+const PORTAIS_DE_DISPUTA = /portaldecompraspublicas|bllcompras|bll\.org|licitanet|bnccompras|bnc\.org|licitardigital/i;
+export function disputaSemPrazoNoPncp(c) {
+  const link = String(c?.linkSistemaOrigem ?? '');
+  if (c?.dataEncerramentoProposta || c?.modalidadeId !== 8 || !PORTAIS_DE_DISPUTA.test(link)) return false;
+  if (/portaldecompraspublicas/i.test(link)) return /\/DE-\d/i.test(link);
+  return true;
+}

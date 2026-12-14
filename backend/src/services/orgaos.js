@@ -62,7 +62,7 @@ export function listarOrgaos(db, { q, uf, esfera, pagina = 1 } = {}) {
   const tamanho = 20;
   const pg = Math.max(1, Number(pagina) || 1);
   const itens = db.prepare(`SELECT * FROM orgaos ${w} ORDER BY valor_12m DESC, licitacoes_12m DESC LIMIT ${tamanho} OFFSET ${(pg - 1) * tamanho}`).all(p);
-  const abertas = db.prepare(`SELECT count(*) AS n FROM oportunidades WHERE orgao_cnpj = ? AND data_encerramento IS NOT NULL AND data_encerramento >= ${AGORA_LOCAL}`);
+  const abertas = db.prepare(`SELECT count(*) AS n FROM oportunidades WHERE orgao_cnpj = ? AND coalesce(data_encerramento, visivel_ate) >= ${AGORA_LOCAL}`);
   return {
     total, pagina: pg, tamanho,
     atualizado: db.prepare('SELECT max(atualizado_em) AS d FROM orgaos').get().d,
@@ -93,8 +93,8 @@ export function perfilOrgao(db, cnpjEntrada) {
     Object.assign(o, { contratos_12m: 0, valor_12m: 0, licitacoes_12m: 0 });
   }
   const desde = db.prepare("SELECT date('now', '-365 days') AS d").get().d;
-  const abertas = db.prepare(`SELECT id, objeto, modalidade, valor_estimado, data_encerramento, unidade_nome, municipio, uf FROM oportunidades
-    WHERE orgao_cnpj = ? AND data_encerramento IS NOT NULL AND data_encerramento >= ${AGORA_LOCAL} ORDER BY data_encerramento LIMIT 30`).all(cnpj);
+  const abertas = db.prepare(`SELECT id, objeto, modalidade, valor_estimado, data_encerramento, visivel_ate, unidade_nome, municipio, uf FROM oportunidades
+    WHERE orgao_cnpj = ? AND coalesce(data_encerramento, visivel_ate) >= ${AGORA_LOCAL} ORDER BY coalesce(data_encerramento, visivel_ate) LIMIT 30`).all(cnpj);
   const fornecedores = db.prepare(`SELECT fornecedor_ni AS ni, max(fornecedor_nome) AS nome, count(*) AS contratos, sum(valor_global) AS valor, max(data_assinatura) AS ultima
     FROM contratos WHERE orgao_cnpj = ? AND data_publicacao >= ? AND fornecedor_ni IS NOT NULL GROUP BY fornecedor_ni ORDER BY valor DESC LIMIT 10`).all(cnpj, desde);
   const recentes = db.prepare(`SELECT id, objeto, valor_global, fornecedor_ni, fornecedor_nome, data_assinatura, numero_controle_pncp, compra_controle

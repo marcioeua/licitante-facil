@@ -47,7 +47,8 @@ const FERRAMENTAS_SISTEMA = {
       if (!op) throw httpError(404, 'Licitação não encontrada.');
       const ja = ctx.db.prepare('SELECT id FROM negocios WHERE usuario_id = ? AND oportunidade_id = ?').get(ctx.uid, op.id);
       if (ja) return { ja_estava: true, negocio_id: ja.id, link: `${ctx.appUrl}/#/negocios/${ja.id}` };
-      const aberta = op.data_encerramento && ctx.db.prepare("SELECT ? >= strftime('%Y-%m-%dT%H:%M:%S','now','localtime') AS v").get(op.data_encerramento).v;
+      const prazo = op.data_encerramento ?? op.visivel_ate;
+      const aberta = prazo && ctx.db.prepare("SELECT ? >= strftime('%Y-%m-%dT%H:%M:%S','now','localtime') AS v").get(prazo).v;
       if (!aberta) throw httpError(400, 'Esta licitação não recebe mais propostas (prazo encerrado ou compra direta).');
       const r = ctx.db.prepare(`INSERT INTO negocios (usuario_id, oportunidade_id, titulo, etapa, data_disputa) VALUES (?, ?, ?, 'triagem', ?) RETURNING id`)
         .get(ctx.uid, op.id, op.objeto.slice(0, 300), op.data_encerramento);

@@ -1,5 +1,6 @@
 // Cliente da API pública de consultas do PNCP (Portal Nacional de Contratações Públicas).
 // Documentação: https://pncp.gov.br/api/consulta/swagger-ui/index.html
+import { disputaSemPrazoNoPncp } from './portais.js';
 import { config } from '../config.js';
 import { tx } from '../db/index.js';
 
@@ -87,6 +88,9 @@ export function mapContratacao(c) {
     esfera: c.orgaoEntidade?.esferaId ?? null,
     poder: c.orgaoEntidade?.poderId ?? null,
     codigo_ibge: c.unidadeOrgao?.codigoIbge ? String(c.unidadeOrgao.codigoIbge) : null,
+    // Sem prazo no PNCP, mas é dispensa eletrônica aberta em plataforma de disputa: mostramos por 7 dias
+    // depois da publicação, avisando que o prazo deve ser conferido no portal (não inventamos a data).
+    visivel_ate: disputaSemPrazoNoPncp(c) && c.dataPublicacaoPncp ? maisDias(c.dataPublicacaoPncp, 7) : null,
   };
 }
 
@@ -94,8 +98,15 @@ const COLS = [
   'numero_controle_pncp', 'objeto', 'modalidade_id', 'modalidade', 'modo_disputa', 'situacao',
   'orgao_cnpj', 'orgao_nome', 'unidade_nome', 'uf', 'municipio', 'numero_compra', 'ano_compra',
   'sequencial_compra', 'valor_estimado', 'registro_preco', 'data_publicacao', 'data_abertura',
-  'data_encerramento', 'link_origem', 'link_pncp', 'esfera', 'poder', 'codigo_ibge',
+  'data_encerramento', 'link_origem', 'link_pncp', 'esfera', 'poder', 'codigo_ibge', 'visivel_ate',
 ];
+
+/** Soma dias a uma data no formato do PNCP (AAAA-MM-DDTHH:MM:SS, horário de Brasília), sem mexer no fuso. */
+function maisDias(dataPncp, dias) {
+  const d = new Date(`${String(dataPncp).slice(0, 19)}Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Date(d.getTime() + dias * 86400000).toISOString().slice(0, 19);
+}
 
 /**
  * Grava/atualiza oportunidades. Com `soAbertasOuConhecidas`, ignora registros novos cujo prazo
@@ -116,7 +127,9 @@ export function upsertOportunidades(db, registros, { soAbertasOuConhecidas = fal
     for (const r of registros) {
       if (!r.numero_controle_pncp || !r.objeto) continue;
       // Novas sem prazo de propostas (compra direta já decidida) ou já encerradas não interessam.
-      if (soAbertasOuConhecidas && (!r.data_encerramento || r.data_encerramento < agora)
+      // Exceção: dispensa eletrônica aberta em portal que não mandou o prazo ao PNCP (visivel_ate).
+      const prazo = r.data_encerramento ?? r.visivel_ate ?? null;
+      if (soAbertasOuConhecidas && (!prazo || prazo < agora)
         && !existe.get(r.numero_controle_pncp)) continue;
       stmt.run(r);
       n++;
@@ -188,5 +201,17 @@ export async function sincronizarAtualizacoes(db, {
     endpoint: 'atualizacao', tipo: 'incremental',
     parametros: { dataInicial: yyyymmdd(desde), dataFinal: yyyymmdd(new Date()) },
     modalidades, maxPaginas, pausaMs, fetchImpl, log, opcoesUpsert: { soAbertasOuConhecidas: true },
+  });
+}
+
+/**
+ * Recuperação única: dispensas eletrônicas dos últimos dias que foram descartadas por virem sem prazo
+ * de propostas no PNCP (ex.: Portal de Compras Públicas). Só grava as que agora passam na regra.
+ */
+export async function recuperarDispensasSemPrazo(db, { dias = 8, maxPaginas = 400, pausaMs = 1000, fetchImpl = fetch, log = console.log } = {}) {
+  return importarPaginas(db, {
+    endpoint: 'atualizacao', tipo: 'recuperacao',
+    parametros: { dataInicial: yyyymmdd(new Date(Date.now() - dias * 86400000)), dataFinal: yyyymmdd(new Date()) },
+    modalidades: [8], maxPaginas, pausaMs, fetchImpl, log, opcoesUpsert: { soAbertasOuConhecidas: true },
   });
 }

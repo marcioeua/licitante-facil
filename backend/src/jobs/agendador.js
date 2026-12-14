@@ -3,7 +3,7 @@
 // - atualização incremental a cada 2 horas;
 // - e-mails de alertas 1x por dia às 7h30 (se o SMTP estiver configurado).
 import { config } from '../config.js';
-import { sincronizarPropostasAbertas, sincronizarAtualizacoes } from '../services/pncp.js';
+import { sincronizarPropostasAbertas, sincronizarAtualizacoes, recuperarDispensasSemPrazo } from '../services/pncp.js';
 import { enviarAlertas } from '../services/alertas.js';
 import { atualizarCapag } from '../services/capag.js';
 import { atualizarOrgaos } from '../services/orgaos.js';
@@ -174,6 +174,16 @@ export function iniciarAgendador(db, { log = console.log, intervaloMs = 5 * 60 *
           db.prepare("INSERT OR REPLACE INTO tarefas (nome, ultima_execucao) VALUES ('capag', datetime('now'))").run();
         } catch (e) {
           log(`[agendador] CAPAG: ${e.message}`);
+        }
+      }
+      // Uma vez só: traz de volta as dispensas eletrônicas da última semana que vieram sem prazo no PNCP.
+      if (!ultimaTarefa(db, 'recuperar_dispensas_sem_prazo')) {
+        marcarTarefa(db, 'recuperar_dispensas_sem_prazo', new Date().toISOString());
+        try {
+          const r = await recuperarDispensasSemPrazo(db, { log: () => {} });
+          log(`[agendador] dispensas eletrônicas sem prazo no PNCP recuperadas: ${r.importadas} registros`);
+        } catch (e) {
+          log(`[agendador] recuperar dispensas: ${e.message}`);
         }
       }
       const t = proximaTarefa(db);

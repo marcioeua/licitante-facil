@@ -135,7 +135,7 @@ export async function importarItensDasOportunidades(db, { fetchImpl = fetch, max
   const agora = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 19);
   const lista = db.prepare(`SELECT o.numero_controle_pncp AS c, o.data_publicacao FROM oportunidades o
     LEFT JOIN itens_pncp p ON p.controle = o.numero_controle_pncp
-    WHERE o.data_encerramento > ? AND (p.controle IS NULL OR (p.itens = 0 AND p.buscado_em < datetime('now', '-1 day')))
+    WHERE coalesce(o.data_encerramento, o.visivel_ate) > ? AND (p.controle IS NULL OR (p.itens = 0 AND p.buscado_em < datetime('now', '-1 day')))
     ORDER BY o.data_publicacao DESC LIMIT ?`).all(agora, max);
   const publicacao = new Map(lista.map((r) => [r.c, r.data_publicacao]));
   const pncp = config.pncpBaseUrl.replace(/\/api\/consulta$/, '/api/pncp');
