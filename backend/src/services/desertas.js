@@ -19,6 +19,14 @@ export async function listarDesertas(db, q = {}, { fetchImpl = fetch } = {}) {
   const fts = ftsQuery(q.q);
   if (fts) { join = 'JOIN itens_licitacao_fts f ON f.rowid = i.id'; where.push('itens_licitacao_fts MATCH :fts'); p.fts = fts; }
   if (/^[A-Za-z]{2}$/.test(q.uf ?? '')) { where.push('ic.uf = :uf'); p.uf = q.uf.toUpperCase(); }
+  // Período: data do resultado do item (ou, sem ela, a data em que foi publicado).
+  const DATA = "coalesce(i.data_resultado, substr(i.data_inclusao, 1, 10))";
+  const filtroData = [];
+  const datas = {};
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.de ?? '')) { filtroData.push(`${DATA} >= :de`); datas.de = q.de; }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.ate ?? '')) { filtroData.push(`${DATA} <= :ate`); datas.ate = q.ate; }
+  where.push(...filtroData);
+  Object.assign(p, datas);
   if (q.tipoObjeto === 'produto') where.push('i.material = 1');
   else if (q.tipoObjeto === 'servico') where.push('i.material = 0');
   const base = `FROM itens_licitacao i ${join} LEFT JOIN itens_compras ic ON ic.controle = i.compra_controle WHERE ${where.join(' AND ')}`;
@@ -31,14 +39,15 @@ export async function listarDesertas(db, q = {}, { fetchImpl = fetch } = {}) {
   if (faltam.length) await Promise.race([completarCabecalhos(db, { fetchImpl, compras: faltam }).catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
   const cab = db.prepare('SELECT * FROM itens_compras WHERE controle = ?');
   const itensDe = db.prepare(`SELECT numero_item AS numero, descricao, quantidade, unidade, valor_estimado AS valorUnitario, situacao
-    FROM itens_licitacao WHERE compra_controle = ? AND situacao IN (${sits.map((_, k) => `:s${k}`).join(',')}) ORDER BY numero_item`);
+    FROM itens_licitacao i WHERE compra_controle = :controle AND situacao IN (${sits.map((_, k) => `:s${k}`).join(',')})
+    ${filtroData.map((f) => `AND ${f}`).join(' ')} ORDER BY numero_item`);
   const totalItens = db.prepare('SELECT count(*) AS n FROM itens_licitacao WHERE compra_controle = ?');
-  const params = Object.fromEntries(sits.map((s, k) => [`s${k}`, s]));
+  const params = { ...Object.fromEntries(sits.map((s, k) => [`s${k}`, s])), ...datas };
   return {
     total, pagina, tamanho,
     compras: compras.map((c) => {
       const h = cab.get(c.controle) ?? {};
-      const itens = itensDe.all(params, c.controle);
+      const itens = itensDe.all({ ...params, controle: c.controle });
       const m = String(c.controle).match(PARTES);
       const valorTotal = itens.reduce((a, i) => a + (i.valorUnitario != null && i.quantidade != null ? i.valorUnitario * i.quantidade : 0), 0);
       return {

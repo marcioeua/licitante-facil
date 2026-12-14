@@ -133,6 +133,12 @@ test('licitações desertas e fracassadas agrupadas por compra', async () => {
   assert.deepEqual(r.compras.map((c) => [c.controle, c.itens.length]), [[C1, 1]]);
   r = await listarDesertas(db, { uf: 'MG' });
   assert.deepEqual(r.compras.map((c) => c.controle), [C2]);
+  r = await listarDesertas(db, { de: '2026-11-01', ate: '2026-11-30' });
+  assert.equal(r.total, 2, 'resultado dentro do período');
+  r = await listarDesertas(db, { de: '2026-11-11' });
+  assert.equal(r.total, 0, 'resultado antes do período fica de fora');
+  r = await listarDesertas(db, { ate: '2026-11-09', de: 'lixo' });
+  assert.equal(r.total, 0);
 });
 
 test('aviso de itens desertos que combinam com o alerta (uma vez por item)', async () => {

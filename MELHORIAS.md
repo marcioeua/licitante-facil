@@ -5,6 +5,7 @@ Registro das melhorias feitas por conta própria (rodada diária e ajustes), em 
 ## 14/12/2026
 - **Dispensas eletrônicas que não apareciam:** algumas plataformas (ex.: Portal de Compras Públicas) publicam a dispensa eletrônica no PNCP **sem a data de encerramento das propostas**, e o sistema descartava tudo que vinha sem essa data (era como reconhecia contratação direta já decidida). Agora a dispensa eletrônica de plataforma de disputa entra e fica visível por 7 dias depois de publicada, com o aviso **"Prazo: confira no portal"** (não inventamos a data). Ao subir, o sistema busca de novo as dispensas da última semana que tinham ficado de fora. Exemplo: dispensa de bombons da Fundação Inova Capixaba/ES.
 - **Modo escuro:** o selo amarelo "Alerta: ..." (e outros fundos amarelos/laranja e textos vermelhos) ficava ilegível no tema escuro. Agora usa fundo âmbar escuro com letra clara.
+- **Licitações desertas — filtro de data:** novo campo "Data do resultado" (qualquer data, últimos 7/15/30/90 dias ou escolher de/até). O filtro fica no link da página. No celular, os botões Todos/Desertos/Fracassados não se sobrepõem mais.
 
 ## 06/12/2026 (rodada diária, 19h43)
 - **Lembrete para conectar o Telegram:** se o Telegram estiver desligado, a tela Início mostra um aviso com o botão "Conectar agora" (leva para Agentes). Sem ele você perde os avisos no celular e o "Esqueci minha senha". Some sozinho quando o Telegram está conectado.
