@@ -16,11 +16,10 @@
           <div class="text-caption q-mt-xs"><router-link :to="{ name: 'itens', query: f.q ? { q: f.q } : {} }" class="text-primary">Procurar dentro dos itens das licitações →</router-link></div>
         </div>
         <div class="col-6 col-md-2">
-          <q-select v-model="f.uf" :options="filtros.ufs" multiple outlined dense label="UF" options-dense use-chips emit-value />
+          <q-select v-model="f.uf" :options="filtros.ufs" multiple popup-no-route-dismiss outlined dense label="UF" options-dense use-chips emit-value />
         </div>
         <div class="col-6 col-md-3">
-          <q-select v-model="f.modalidade" :options="filtros.modalidades" option-value="id" option-label="nome" emit-value map-options
-            multiple outlined dense label="Modalidade" options-dense :display-value="f.modalidade.length ? `${f.modalidade.length} selecionada(s)` : ''" />
+          <ModalidadesSelect v-model="f.modalidade" :options="filtros.modalidades" dense />
         </div>
         <div class="col-12 col-md-4">
           <CidadesSelect v-model="f.municipio" :ufs="f.uf" dense label="Cidades" />
@@ -89,6 +88,7 @@ import { useFiltros } from 'stores/filtros';
 import { dataHora } from 'src/format';
 import OportunidadeCard from 'components/OportunidadeCard.vue';
 import CidadesSelect from 'components/CidadesSelect.vue';
+import ModalidadesSelect from 'components/ModalidadesSelect.vue';
 
 const $q = useQuasar();
 const route = useRoute();

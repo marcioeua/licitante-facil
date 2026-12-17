@@ -51,8 +51,7 @@
               :rules="[(v) => v?.length >= 2 || 'Informe ao menos uma palavra']" />
             <q-select v-model="form.ufs" :options="filtros.ufs" multiple use-chips outlined label="Estados (vazio = todos)" />
             <CidadesSelect v-model="form.municipios" :ufs="form.ufs" label="Cidades (vazio = todas)" />
-            <q-select v-model="form.modalidades" :options="filtros.modalidades" option-value="id" option-label="nome" emit-value map-options
-              multiple use-chips outlined label="Modalidades (vazio = todas)" />
+            <ModalidadesSelect v-model="form.modalidades" :options="filtros.modalidades" label="Modalidades (vazio = todas)" />
             <q-btn-toggle :model-value="form.tipo_objeto ?? null" spread no-caps unelevated toggle-color="primary" color="grey-2" text-color="grey-9"
               :options="[{ label: 'Produtos e serviços', value: null }, { label: 'Só produtos', value: 'produto' }, { label: 'Só serviços', value: 'servico' }]"
               @update:model-value="(v) => (form.tipo_objeto = v)" />
@@ -92,6 +91,7 @@ import { api } from 'boot/axios';
 import { useFiltros } from 'stores/filtros';
 import { brl } from 'src/format';
 import CidadesSelect from 'components/CidadesSelect.vue';
+import ModalidadesSelect from 'components/ModalidadesSelect.vue';
 
 const $q = useQuasar();
 const filtros = useFiltros();

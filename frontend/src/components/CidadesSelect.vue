@@ -1,5 +1,5 @@
 <template>
-  <q-select :model-value="modelValue" :options="opcoes" option-value="valor" option-label="nome" emit-value map-options
+  <q-select popup-no-route-dismiss :model-value="modelValue" :options="opcoes" option-value="valor" option-label="nome" emit-value map-options
     multiple use-input use-chips input-debounce="250" outlined :dense="dense" :label="label" options-dense
     @filter="filtrar" @update:model-value="(v) => $emit('update:modelValue', v)">
     <template #selected-item="s">

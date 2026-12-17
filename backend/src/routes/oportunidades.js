@@ -14,7 +14,8 @@ export default async function (app) {
 
   app.get('/filtros', async () => ({
     ufs: UFS,
-    modalidades: Object.entries(MODALIDADES).map(([id, nome]) => ({ id: Number(id), nome })),
+    // As mais usadas primeiro (pregão eletrônico e dispensa), depois as demais.
+    modalidades: [6, 8, 4, 7, 5, 12, 1, 13, 3, 2, 11, 10, 9].filter((id) => MODALIDADES[id]).map((id) => ({ id, nome: MODALIDADES[id] })),
     ultimaSincronizacao: db.prepare(
       'SELECT finalizado_em, importadas, erro FROM sincronizacoes WHERE finalizado_em IS NOT NULL ORDER BY id DESC LIMIT 1',
     ).get() ?? null,
