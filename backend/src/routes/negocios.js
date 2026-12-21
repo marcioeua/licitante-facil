@@ -158,6 +158,16 @@ export default async function (app) {
     return { ok: true };
   });
 
+  // Exclusão em massa: só apaga negócios do próprio usuário.
+  app.post('/excluir', {
+    schema: { body: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', minItems: 1, maxItems: 1000, items: { type: 'integer' } } } } },
+  }, async (req) => {
+    const stmt = db.prepare('DELETE FROM negocios WHERE id = ? AND usuario_id = ?');
+    let excluidos = 0;
+    tx(db, () => { for (const id of new Set(req.body.ids)) excluidos += Number(stmt.run(id, req.usuarioId).changes); });
+    return { ok: true, excluidos };
+  });
+
   app.delete('/:id', async (req) => {
     const r = db.prepare('DELETE FROM negocios WHERE id = ? AND usuario_id = ?').run(idParam(req.params.id), req.usuarioId);
     if (!r.changes) throw httpError(404, 'Negócio não encontrado.');

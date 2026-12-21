@@ -125,6 +125,22 @@ test('funil: criar negócio, checklist, mover e documentos', async () => {
   assert.equal(busca.negocio_etapa, 'proposta');
 });
 
+test('funil: excluir vários negócios de uma vez (só os do próprio usuário)', async () => {
+  const a = (await req('POST', '/api/negocios', { titulo: 'Manual A' })).json();
+  const b = (await req('POST', '/api/negocios', { titulo: 'Manual B' })).json();
+  db.prepare("INSERT INTO usuarios (nome, email, senha_hash) VALUES ('Outro', 'outro-massa@e.com', 'x')").run();
+  const outroUid = db.prepare("SELECT id FROM usuarios WHERE email = 'outro-massa@e.com'").get().id;
+  const alheio = db.prepare("INSERT INTO negocios (usuario_id, titulo, etapa) VALUES (?, 'Do outro', 'triagem') RETURNING id").get(outroUid).id;
+  const antes = (await req('GET', '/api/negocios')).json().length;
+  let r = await req('POST', '/api/negocios/excluir', { ids: [a.id, b.id, alheio, 999999] });
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.json().excluidos, 2);
+  assert.equal((await req('GET', '/api/negocios')).json().length, antes - 2);
+  assert.ok(db.prepare('SELECT 1 FROM negocios WHERE id = ?').get(alheio), 'negócio de outro usuário continua');
+  r = await req('POST', '/api/negocios/excluir', { ids: [] });
+  assert.equal(r.statusCode, 400);
+});
+
 test('empresas e documentos com upload', async () => {
   let r = await req('POST', '/api/empresas', { razao_social: 'Minha Empresa LTDA', cnpj: '11.222.333/0001-81' });
   assert.equal(r.statusCode, 201);

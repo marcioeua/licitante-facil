@@ -7,6 +7,7 @@ Registro das melhorias feitas por conta própria (rodada diária e ajustes), em 
 - **Modo escuro:** o selo amarelo "Alerta: ..." (e outros fundos amarelos/laranja e textos vermelhos) ficava ilegível no tema escuro. Agora usa fundo âmbar escuro com letra clara.
 - **Licitações desertas — filtro de data:** novo campo "Data do resultado" (qualquer data, últimos 7/15/30/90 dias ou escolher de/até). O filtro fica no link da página. No celular, os botões Todos/Desertos/Fracassados não se sobrepõem mais.
 - **Seletor de modalidade corrigido:** a lista fechava sozinha ao marcar a primeira opção (o endereço da página muda a cada filtro e o Quasar fechava a lista). Agora fica aberta, cada modalidade tem caixinha de marcar, o campo mostra os nomes escolhidos e Pregão eletrônico/Dispensa vêm primeiro. A mesma correção vale para UF e Cidades em Oportunidades e para a tela de Alertas.
+- **Meus negócios — excluir vários de uma vez:** botão "Selecionar para excluir": toque nos cartões (ou na caixinha da coluna / "Marcar todos") e depois em Excluir. Pede confirmação; só apaga negócios da própria conta. A licitação continua em Oportunidades.
 
 ## 06/12/2026 (rodada diária, 19h43)
 - **Lembrete para conectar o Telegram:** se o Telegram estiver desligado, a tela Início mostra um aviso com o botão "Conectar agora" (leva para Agentes). Sem ele você perde os avisos no celular e o "Esqueci minha senha". Some sozinho quando o Telegram está conectado.
