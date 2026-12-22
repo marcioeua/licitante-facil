@@ -11,8 +11,9 @@ test('reconhece o tipo pelo nome quando cadastrado como "Outros"', async () => {
   assert.equal(categoriaPeloNome('CERTIDÃO NEGATIVA DE DÉBITOS TRABALHISTAS'), 'trabalhista');
   assert.equal(categoriaPeloNome('CDT'), 'trabalhista');
   assert.equal(categoriaPeloNome('Certidao-federal'), 'certidao_federal');
-  assert.equal(categoriaPeloNome('Certidão Negativa Municipal'), null);
-  assert.equal(categoriaPeloNome('Contrato social'), null);
+  assert.equal(categoriaPeloNome('Certidão Negativa Municipal'), 'certidao_municipal');
+  assert.equal(categoriaPeloNome('Contrato social'), 'contrato_social');
+  assert.equal(categoriaPeloNome('foto da fachada'), null);
 });
 
 test('marcos de vencimento', () => {

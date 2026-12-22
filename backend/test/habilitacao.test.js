@@ -91,3 +91,17 @@ test('exigência com várias certidões juntas, "e/ou" e itens marcados pelo usu
   h = conferirHabilitacao({ exigencias, documentos, dataSessao: '2026-11-18', hoje: '2026-11-06', ajustes: new Map([[exigencias[0].descricao, 'ok']]) });
   assert.deepEqual([h.itens[0].situacao, h.itens[0].situacaoCalculada, h.apto], ['manual', 'falta', true]);
 });
+
+test('documento salvo como "Outros" conta pelo nome (ex.: Contrato Social, CCMEI)', () => {
+  const exigencias = [
+    { grupo: 'juridica', descricao: 'Conforme o tipo de fornecedor (TR 8.4 a 8.12): registro na Junta Comercial (empresário individual); CCMEI (MEI); ato constitutivo/contrato social' },
+    { grupo: 'fiscal_trabalhista', descricao: 'Regularidade com o FGTS – CRF' },
+  ];
+  const semTipo = conferirHabilitacao({ exigencias, documentos: [{ id: 1, nome: 'documento qualquer', categoria: 'outros', validade: null }], dataSessao: '2027-01-10', hoje: '2026-12-22' });
+  assert.deepEqual(semTipo.itens.map((i) => i.situacao), ['falta', 'falta']);
+  for (const nome of ['Contrato Social', 'CCMEI', 'Requerimento de Empresário', 'Alteração contratual consolidada']) {
+    const r = conferirHabilitacao({ exigencias, documentos: [{ id: 1, nome, categoria: 'outros', validade: null }, { id: 2, nome: 'CND Fgts', categoria: null, validade: '2027-01-14' }],
+      dataSessao: '2027-01-10', hoje: '2026-12-22' });
+    assert.deepEqual(r.itens.map((i) => i.situacao), ['ok', 'ok'], nome);
+  }
+});

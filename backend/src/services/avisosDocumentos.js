@@ -1,6 +1,7 @@
 // Aviso de documentos perto de vencer: 30, 15, 7, 3 e 1 dia antes, no dia e logo depois de vencer.
 // Vai para o sino, o e-mail e o Telegram (se conectado). Cada documento é avisado uma vez em cada marco.
 import { notificar } from './agentes.js';
+import { categoriaPeloNome } from './categoriaDocumento.js';
 
 export const MARCOS = [30, 15, 7, 3, 1, 0, -1]; // -1 = venceu
 // Sites oficiais para emitir de novo, de graça (os mesmos do botão "Emitir nova" da página Documentos).
@@ -11,14 +12,7 @@ export const EMITIR_DOC = {
   cnpj: { site: 'Receita Federal', url: 'https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp' },
 };
 /** Tipo provável pelo nome (para documentos cadastrados como "Outros"), igual ao da página Documentos. */
-export function categoriaPeloNome(nome) {
-  const t = String(nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  if (/fgts|\bcrf\b/.test(t)) return 'fgts';
-  if (/trabalhist|\bcndt\b|\bcdt\b/.test(t)) return 'trabalhista';
-  if (/federa|receita|pgfn|uniao/.test(t)) return 'certidao_federal';
-  if (/cartao cnpj|comprovante.*cnpj|^cnpj\b/.test(t)) return 'cnpj';
-  return null;
-}
+export { categoriaPeloNome };
 const emitirDe = (d) => EMITIR_DOC[d.categoria] ?? ((!d.categoria || d.categoria === 'outros') ? EMITIR_DOC[categoriaPeloNome(d.nome)] : undefined);
 const fmt = (d) => d.split('-').reverse().join('/');
 

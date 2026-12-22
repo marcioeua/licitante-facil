@@ -1,3 +1,5 @@
+import { categoriaPeloNome } from './categoriaDocumento.js';
+
 // Agente Habilitação: compara os documentos que o edital exige (lidos pela IA) com os documentos
 // cadastrados pelo usuário e diz se ele está apto a participar.
 
@@ -55,7 +57,8 @@ const PIOR = { falta: 4, vencido: 3, vence: 2, ok: 1 };
  */
 export function conferirHabilitacao({ exigencias, documentos, dataSessao, hoje = new Date().toISOString().slice(0, 10), ajustes = new Map() }) {
   const sessao = dataSessao ? String(dataSessao).slice(0, 10) : hoje;
-  const porCategoria = Map.groupBy(documentos, (d) => d.categoria);
+  // Documento salvo como "Outros" (ou sem tipo) conta pelo nome: "Contrato Social", "CCMEI", "CND FGTS"...
+  const porCategoria = Map.groupBy(documentos, (d) => ((!d.categoria || d.categoria === 'outros') ? categoriaPeloNome(d.nome) ?? d.categoria : d.categoria));
   // Situação de uma categoria: prefere o documento que vale por mais tempo (sem validade = não vence).
   const avaliar = (categoria) => {
     const doc = [...(porCategoria.get(categoria) ?? [])].sort((a, b) => (b.validade ?? '9999').localeCompare(a.validade ?? '9999'))[0];
