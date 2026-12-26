@@ -3,7 +3,7 @@
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { httpError } from '../http.js';
-import { MODELO, FALLBACK, checarLimite, registrarUso, prepararEdital, blocosDocumentos, comMensagensClaras } from './editalIA.js';
+import { modeloDe, FALLBACK, checarLimite, registrarUso, prepararEdital, blocosDocumentos, comMensagensClaras } from './editalIA.js';
 
 export const TIPOS = {
   analise: 'Análise de irregularidades do edital',
@@ -112,13 +112,13 @@ export async function analisarEdital(db, negocioId, uid, { client, fetchImpl } =
     const docs = await documentosDoEdital(db, n, { client, fetchImpl });
     if (!docs.blocos.length) throw httpError(422, docs.aviso);
     const resp = await client.beta.messages.parse({
-      model: MODELO, max_tokens: 16000, ...FALLBACK, system: SISTEMA,
+      model: modeloDe(db, uid), max_tokens: 16000, ...FALLBACK, system: SISTEMA,
       output_config: { effort: 'high', format: betaZodOutputFormat(AnaliseSchema) },
       messages: [{ role: 'user', content: [...docs.blocos, { type: 'text', text: `${textoContexto(n)}\n\nAnalise o edital e aponte possíveis irregularidades, cláusulas restritivas à competição, exigências desproporcionais de habilitação, contradições entre edital e termo de referência, e omissões. Seja criterioso: só aponte o que tiver base no texto.` }] }],
     });
-    registrarUso(db, uid, 'juridico_analise', resp.usage, { modelo: resp.model ?? MODELO, referencia: `neg:${negocioId}` });
+    registrarUso(db, uid, 'juridico_analise', resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `neg:${negocioId}` });
     if (resp.stop_reason === 'refusal' || !resp.parsed_output) throw httpError(502, 'A IA não conseguiu analisar este edital. Tente novamente.');
-    const p = salvar(db, uid, negocioId, 'analise', `${TIPOS.analise} — ${n.titulo}`.slice(0, 300), JSON.stringify(resp.parsed_output), { arquivos: docs.arquivos }, resp.model ?? MODELO);
+    const p = salvar(db, uid, negocioId, 'analise', `${TIPOS.analise} — ${n.titulo}`.slice(0, 300), JSON.stringify(resp.parsed_output), { arquivos: docs.arquivos }, resp.model ?? modeloDe(db, uid));
     return formatarPeca(p);
   });
 }
@@ -148,15 +148,15 @@ export async function redigirPeca(db, negocioId, uid, tipo, dados = {}, { client
       'Entregue somente o texto da peça, pronto para revisão, em Markdown simples (títulos com ##, listas e negrito). No final, inclua a seção "## Pontos para o advogado conferir" com o que precisa ser verificado antes de protocolar.',
     ].filter(Boolean).join('\n\n');
     const resp = await client.beta.messages.create({
-      model: MODELO, max_tokens: 16000, ...FALLBACK, system: SISTEMA,
+      model: modeloDe(db, uid), max_tokens: 16000, ...FALLBACK, system: SISTEMA,
       output_config: { effort: 'high' },
       messages: [{ role: 'user', content: [...docs.blocos, { type: 'text', text: partes }] }],
     });
-    registrarUso(db, uid, `juridico_${tipo}`, resp.usage, { modelo: resp.model ?? MODELO, referencia: `neg:${negocioId}` });
+    registrarUso(db, uid, `juridico_${tipo}`, resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `neg:${negocioId}` });
     const texto = resp.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
     if (resp.stop_reason === 'refusal' || !texto) throw httpError(502, 'A IA não conseguiu redigir a peça. Tente novamente com mais detalhes.');
     const p = salvar(db, uid, negocioId, tipo, `${TIPOS[tipo]} — ${n.titulo}`.slice(0, 300), texto,
-      { ...dados, arquivos: docs.arquivos, aviso: docs.aviso }, resp.model ?? MODELO);
+      { ...dados, arquivos: docs.arquivos, aviso: docs.aviso }, resp.model ?? modeloDe(db, uid));
     return formatarPeca(p);
   });
 }

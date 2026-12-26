@@ -546,6 +546,7 @@ const MIGRACOES = [
   "ALTER TABLE negocios ADD COLUMN pontuacao INTEGER",
   "ALTER TABLE compra_itens ADD COLUMN situacao TEXT",
   "ALTER TABLE compra_itens ADD COLUMN criterio TEXT",
+  "ALTER TABLE ia_config ADD COLUMN modelo TEXT",
 ];
 
 export function openDatabase(path) {

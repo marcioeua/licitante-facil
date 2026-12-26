@@ -4,7 +4,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from '../config.js';
 import { httpError } from '../http.js';
-import { MODELO, FALLBACK, checarLimite, registrarUso } from './editalIA.js';
+import { modeloDe, FALLBACK, checarLimite, registrarUso } from './editalIA.js';
 import { expandirArquivo } from './editalArquivos.js';
 
 const PARTES = /^(\d{14})-\d+-0*(\d+)\/(\d{4})$/;
@@ -94,18 +94,18 @@ export async function lerAta(db, uid, controle, { client, fetchImpl = fetch, som
       ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: p.bytes.toString('base64') }, title: p.nome }
       : { type: 'document', source: { type: 'text', media_type: 'text/plain', data: p.texto.slice(0, 300000) }, title: p.nome }));
     const resp = await client.beta.messages.parse({
-      model: MODELO,
+      model: modeloDe(db, uid),
       max_tokens: 16000,
       ...FALLBACK,
       system: SISTEMA,
       output_config: { effort: 'low', format: betaZodOutputFormat(AtaSchema) },
       messages: [{ role: 'user', content: [...blocos, { type: 'text', text: 'Extraia os licitantes de cada item desta ata.' }] }],
     });
-    registrarUso(db, uid, 'ata', resp.usage, { modelo: resp.model ?? MODELO, referencia: `ata:${controle}` });
+    registrarUso(db, uid, 'ata', resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `ata:${controle}` });
     if (resp.stop_reason === 'refusal' || !resp.parsed_output) continue;
     if (!resp.parsed_output.tem_propostas && c !== candidatos.at(-1)) continue; // não era a ata: tenta o próximo
     db.prepare('INSERT OR REPLACE INTO atas_lidas (compra_controle, arquivo, dados, modelo) VALUES (?, ?, ?, ?)')
-      .run(controle, c.titulo ?? null, JSON.stringify(resp.parsed_output), resp.model ?? MODELO);
+      .run(controle, c.titulo ?? null, JSON.stringify(resp.parsed_output), resp.model ?? modeloDe(db, uid));
     return { ata: resp.parsed_output, arquivo: c.titulo, lidoEm: new Date().toISOString() };
   }
   return { semAta: true, candidatos, aviso: 'Encontramos documentos, mas nenhum trazia as propostas dos licitantes.' };

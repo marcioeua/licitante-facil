@@ -3,7 +3,7 @@
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { httpError } from '../http.js';
-import { MODELO, FALLBACK, checarLimite, registrarUso } from './editalIA.js';
+import { modeloDe, FALLBACK, checarLimite, registrarUso } from './editalIA.js';
 import { notificar } from './agentes.js';
 
 export const MAX_TEXTO = 60000;
@@ -66,7 +66,7 @@ export async function analisarChat(db, negocioId, uid, texto, { client, agora = 
   let resp;
   try {
     resp = await client.beta.messages.parse({
-      model: MODELO,
+      model: modeloDe(db, uid),
       max_tokens: 8000,
       ...FALLBACK,
       system: SISTEMA,
@@ -78,7 +78,7 @@ export async function analisarChat(db, negocioId, uid, texto, { client, agora = 
     if (e.status === 401) throw httpError(503, 'A chave da IA (ANTHROPIC_API_KEY) é inválida. Avise o administrador.');
     throw httpError(502, 'A IA não respondeu agora. Tente novamente em instantes.');
   }
-  registrarUso(db, uid, 'chat_pregoeiro', resp.usage, { modelo: resp.model ?? MODELO, referencia: `neg:${negocioId}` });
+  registrarUso(db, uid, 'chat_pregoeiro', resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `neg:${negocioId}` });
   if (resp.stop_reason === 'refusal' || !resp.parsed_output) throw httpError(502, 'A IA não conseguiu ler este texto. Tente colar de novo.');
   const analise = resp.parsed_output;
 

@@ -3,7 +3,7 @@ import { MODALIDADES } from '../services/pncp.js';
 import { pagometroDaOportunidade } from '../services/capag.js';
 import { httpError, idParam } from '../http.js';
 import { itensDaLicitacao } from '../services/itensOficiais.js';
-import { resumirEdital, perguntarEdital, historico, infoArquivos, comMensagensClaras, MODELO } from '../services/editalIA.js';
+import { resumirEdital, perguntarEdital, historico, infoArquivos, comMensagensClaras } from '../services/editalIA.js';
 
 export const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
@@ -39,7 +39,7 @@ export default async function (app) {
     const salvo = db.prepare('SELECT resumo, modelo, criado_em FROM edital_resumos WHERE oportunidade_id = ?').get(op.id);
     return {
       iaDisponivel: !!app.ia,
-      modelo: MODELO,
+      modelo: salvo?.modelo ?? null,
       resumo: salvo ? JSON.parse(salvo.resumo) : null,
       resumoCriadoEm: salvo?.criado_em ?? null,
       ...infoArquivos(db, op.id),

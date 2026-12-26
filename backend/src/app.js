@@ -173,6 +173,7 @@ export async function buildApp({ db, logger = false, serveFrontend = true, ia, f
   app.put('/api/ia/config', {
     schema: { body: { type: 'object', additionalProperties: false, properties: {
       limiteMensalUsd: { type: ['number', 'null'], minimum: 0, maximum: 100000 }, cotacaoDolar: { type: 'number', minimum: 0.5, maximum: 50 },
+      modelo: { type: ['string', 'null'], enum: ['claude-opus-5-5', 'claude-sonnet-5-5', null] },
     } } },
   }, async (req) => salvarConfigIA(db, req.usuarioId, req.body));
 

@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { httpError } from '../http.js';
 import { FERRAMENTAS as FERRAMENTAS_CONECTOR, jsonSchema } from './conector.js';
-import { MODELO, FALLBACK, checarLimite, registrarUso, comMensagensClaras } from './editalIA.js';
+import { modeloDe, FALLBACK, checarLimite, registrarUso, comMensagensClaras } from './editalIA.js';
 import { habilitacaoDoNegocio, resumoHabilitacao } from './habilitacao.js';
 import { CHECKLIST_PADRAO } from '../routes/negocios.js';
 
@@ -128,10 +128,10 @@ export async function conversar(db, uid, { conversaId, mensagem }, { client, fet
   const tools = definicoes();
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
     const resp = await comMensagensClaras(() => client.beta.messages.create({
-      model: MODELO, max_tokens: 16000, ...FALLBACK, system: sistema(db, uid), tools, messages: historico,
+      model: modeloDe(db, uid), max_tokens: 16000, ...FALLBACK, system: sistema(db, uid), tools, messages: historico,
       cache_control: { type: 'ephemeral' },
     }));
-    registrarUso(db, uid, 'assistente', resp.usage, { modelo: resp.model ?? MODELO, referencia: `conv:${conversa.id}` });
+    registrarUso(db, uid, 'assistente', resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `conv:${conversa.id}` });
     if (resp.stop_reason === 'refusal') {
       novas.push(salvar('assistant', [{ type: 'text', text: 'Não consigo ajudar com esse pedido. Tente reformular a pergunta.' }]));
       break;

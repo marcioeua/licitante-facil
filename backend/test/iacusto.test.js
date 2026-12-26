@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const { openDatabase } = await import('../src/db/index.js');
 const { buildApp } = await import('../src/app.js');
 const { custoUsd } = await import('../src/services/iaCusto.js');
-const { checarLimite, registrarUso } = await import('../src/services/editalIA.js');
+const { checarLimite, registrarUso, modeloDe, MODELO } = await import('../src/services/editalIA.js');
 const { upsertOportunidades, mapContratacao } = await import('../src/services/pncp.js');
 
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
@@ -45,4 +45,18 @@ test('painel Uso da IA: totais, por edital e limite mensal que pausa novas anál
   assert.throws(() => checarLimite(db, uid), (e) => e.statusCode === 429 && /limite de gasto com IA deste mês/.test(e.message));
   await req('PUT', '/api/ia/config', { limiteMensalUsd: null });
   assert.doesNotThrow(() => checarLimite(db, uid));
+
+  // Escolha do modelo: padrão do servidor; Sonnet 5.5 quando escolhido; o limite e a cotação continuam.
+  assert.equal(modeloDe(db, uid), MODELO);
+  assert.equal((await req('PUT', '/api/ia/config', { modelo: 'claude-sonnet-5-5' })).statusCode, 200);
+  assert.equal(modeloDe(db, uid), 'claude-sonnet-5-5');
+  assert.equal((await req('PUT', '/api/ia/config', { modelo: 'gpt-5' })).statusCode, 400);
+  registrarUso(db, uid, 'resumo', { input_tokens: 100000, output_tokens: 5000 }, { modelo: 'claude-sonnet-5-5', referencia: `op:${op}` });
+  p = (await req('GET', '/api/ia/uso')).json();
+  assert.equal(p.modelo, 'claude-sonnet-5-5');
+  assert.equal(p.cotacaoDolar, 5.2);
+  assert.deepEqual(p.editalPorModelo.map((m) => [m.nome, m.leituras]).sort(), [['Claude Opus 5.5', 1], ['Claude Sonnet 5.5', 1]]);
+  perto(p.editalPorModelo.find((m) => m.modelo === 'claude-sonnet-5-5').media, 0.25);
+  await req('PUT', '/api/ia/config', { modelo: null });
+  assert.equal(modeloDe(db, uid), MODELO);
 });

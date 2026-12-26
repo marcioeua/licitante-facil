@@ -23,6 +23,44 @@
         </div>
       </div>
 
+      <!-- Escolha do modelo da IA (para comparar preço e qualidade) -->
+      <q-card flat bordered class="lf-card q-mb-md">
+        <q-card-section>
+          <div class="row items-center q-mb-xs">
+            <q-icon name="tune" color="primary" size="22px" class="q-mr-sm" />
+            <div class="text-subtitle1 text-weight-medium col">Modelo da IA</div>
+          </div>
+          <div class="text-body2 text-grey-7 q-mb-sm">
+            Vale para as próximas leituras de edital, perguntas, Assistente IA, chat do pregoeiro e peças jurídicas.
+            Editais que já foram lidos continuam com o resumo que já existe.
+          </div>
+          <div class="row q-col-gutter-sm">
+            <div v-for="m in p.modelos" :key="m.id" class="col-12 col-sm-6">
+              <q-card flat bordered class="cursor-pointer opcao-modelo" :class="{ escolhido: modeloAtual === m.id }" @click="escolherModelo(m.id)">
+                <q-card-section class="row items-center no-wrap q-py-sm">
+                  <q-radio :model-value="modeloAtual" :val="m.id" dense class="q-mr-sm" @update:model-value="escolherModelo(m.id)" />
+                  <div class="col">
+                    <div class="text-body1 text-weight-medium">{{ m.nome }}<q-badge v-if="m.id === p.modeloPadrao" color="grey-3" text-color="grey-9" label="padrão" class="q-ml-xs" /></div>
+                    <div class="text-caption text-grey-7">{{ m.descricao }}</div>
+                    <div v-if="precoDe(m.id)" class="text-caption text-grey-8">US$ {{ precoDe(m.id).entrada }} por milhão de tokens lidos · US$ {{ precoDe(m.id).saida }} por milhão escritos</div>
+                  </div>
+                  <q-spinner v-if="trocando === m.id" size="18px" color="primary" />
+                </q-card-section>
+              </q-card>
+            </div>
+          </div>
+          <div v-if="p.editalPorModelo?.length" class="q-mt-md">
+            <div class="text-body2 text-weight-medium q-mb-xs">Custo médio por edital lido neste mês</div>
+            <div v-for="m in p.editalPorModelo" :key="m.modelo" class="row items-center q-mb-xs text-body2">
+              <div class="col">{{ m.nome }}</div>
+              <div class="text-weight-bold q-mr-sm">{{ usd(m.media) }}</div>
+              <div class="text-grey-7">{{ reais(m.media) }} · {{ m.leituras }} edital(is)</div>
+            </div>
+            <div class="text-caption text-grey-6">Editais grandes custam mais: compare depois de ler alguns com cada modelo.</div>
+          </div>
+        </q-card-section>
+      </q-card>
+
       <div class="row q-col-gutter-md q-mb-md">
         <div class="col-12 col-md-8">
           <q-card flat bordered class="lf-card full-height">
@@ -103,6 +141,22 @@ const mes = ref(null);
 const limite = ref(null);
 const cotacao = ref(5.5);
 const salvando = ref(false);
+const trocando = ref(null);
+// Preços oficiais (US$ por milhão de tokens), os mesmos do cálculo no servidor.
+const PRECOS = { 'claude-opus-5-5': { entrada: 4, saida: 20 }, 'claude-sonnet-5-5': { entrada: 2, saida: 10 } };
+const precoDe = (id) => PRECOS[id];
+const modeloAtual = computed(() => p.value?.modelo ?? p.value?.modeloPadrao);
+async function escolherModelo(id) {
+  if (id === modeloAtual.value || trocando.value) return;
+  trocando.value = id;
+  try {
+    await api.put('/ia/config', { modelo: id === p.value.modeloPadrao ? null : id });
+    Notify.create({ type: 'positive', message: `A IA agora usa o ${p.value.modelos.find((m) => m.id === id)?.nome}.` });
+    await carregar();
+  } finally {
+    trocando.value = null;
+  }
+}
 
 const meses = computed(() => {
   const out = [];
@@ -147,5 +201,6 @@ onMounted(carregar);
 </script>
 
 <style scoped>
+.opcao-modelo.escolhido { border-color: var(--q-primary); border-width: 2px; }
 .barra-tipo { height: 10px; border-radius: 0 5px 5px 0; background: #2a78d6; }
 </style>

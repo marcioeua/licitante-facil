@@ -4,6 +4,7 @@
       <q-icon name="auto_awesome" color="primary" size="24px" class="q-mr-sm" />
       <div class="text-h6 col">Leitura do edital com IA</div>
       <q-badge v-if="estado?.resumo" color="blue-1" text-color="primary" label="Resumo pronto" />
+      <q-badge v-if="estado?.resumo && nomeModelo" color="grey-2" text-color="grey-8" class="q-ml-xs" :label="`Lido pelo ${nomeModelo}`" />
     </q-card-section>
 
     <q-card-section v-if="!estado" class="q-pt-none"><q-skeleton height="80px" /></q-card-section>
@@ -176,6 +177,10 @@ const GRUPOS = {
 };
 
 const r = computed(() => estado.value?.resumo ?? {});
+const nomeModelo = computed(() => {
+  const m = String(estado.value?.modelo ?? '');
+  return m.startsWith('claude-sonnet-5-5') ? 'Claude Sonnet 5.5' : m.startsWith('claude-opus-5-5') ? 'Claude Opus 5.5' : '';
+});
 const fatos = computed(() => [
   { nome: 'Sessão / abertura', valor: r.value.data_sessao },
   { nome: 'Onde é a disputa', valor: r.value.local_disputa },
@@ -203,7 +208,7 @@ async function resumir() {
   timer = setInterval(() => { if (etapa.value < etapas.length - 1) etapa.value++; }, 12000);
   try {
     const { data } = await api.post(`/oportunidades/${props.oportunidadeId}/edital/resumo`, {}, { timeout: 300000 });
-    Object.assign(estado.value, { resumo: data.resumo, arquivos: data.arquivos, ignorados: data.ignorados });
+    Object.assign(estado.value, { resumo: data.resumo, arquivos: data.arquivos, ignorados: data.ignorados, modelo: data.modelo });
   } finally {
     clearInterval(timer);
     lendo.value = false;

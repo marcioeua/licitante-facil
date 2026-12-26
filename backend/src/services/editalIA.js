@@ -8,6 +8,8 @@ import { configIA, gastoDoMesUsd } from './iaCusto.js';
 import { baixarArquivosEdital, selecionarPartes } from './editalArquivos.js';
 
 export const MODELO = process.env.ANTHROPIC_MODEL ?? 'claude-opus-5-5';
+/** Modelo que este usuário escolheu no painel Uso da IA (sem escolha: o padrão do servidor). */
+export const modeloDe = (db, uid) => configIA(db, uid).modelo ?? MODELO;
 const LIMITE_DIARIO = Number(process.env.IA_LIMITE_DIARIO ?? 30);
 const VALIDADE_ARQUIVOS_DIAS = 30;
 // Se o modelo recusar por política de segurança, a API refaz a chamada em outro modelo.
@@ -179,7 +181,7 @@ export async function resumirEdital(db, op, uid, { client, fetchImpl } = {}) {
   return umaVez(`resumo:${op.id}`, async () => {
     const arquivos = await prepararEdital(db, op, { client, fetchImpl });
     const resp = await client.beta.messages.parse({
-      model: MODELO,
+      model: modeloDe(db, uid),
       max_tokens: 16000,
       ...FALLBACK,
       system: SISTEMA,
@@ -192,12 +194,12 @@ export async function resumirEdital(db, op, uid, { client, fetchImpl } = {}) {
         ],
       }],
     });
-    registrarUso(db, uid, 'resumo', resp.usage, { modelo: resp.model ?? MODELO, referencia: `op:${op.id}` });
+    registrarUso(db, uid, 'resumo', resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `op:${op.id}` });
     checarRecusa(resp);
     if (!resp.parsed_output) throw httpError(502, 'A IA não devolveu um resumo válido. Tente novamente.');
     db.prepare('INSERT OR REPLACE INTO edital_resumos (oportunidade_id, resumo, modelo) VALUES (?, ?, ?)')
-      .run(op.id, JSON.stringify(resp.parsed_output), resp.model ?? MODELO);
-    return { resumo: resp.parsed_output, modelo: resp.model ?? MODELO, criado_em: new Date().toISOString(), ...infoArquivos(db, op.id) };
+      .run(op.id, JSON.stringify(resp.parsed_output), resp.model ?? modeloDe(db, uid));
+    return { resumo: resp.parsed_output, modelo: resp.model ?? modeloDe(db, uid), criado_em: new Date().toISOString(), ...infoArquivos(db, op.id) };
   });
 }
 
@@ -245,7 +247,7 @@ export async function perguntarEdital(db, op, uid, pergunta, { client, fetchImpl
   });
 
   const resp = await client.beta.messages.create({
-    model: MODELO,
+    model: modeloDe(db, uid),
     max_tokens: 16000,
     ...FALLBACK,
     system: SISTEMA,
@@ -253,7 +255,7 @@ export async function perguntarEdital(db, op, uid, pergunta, { client, fetchImpl
     cache_control: { type: 'ephemeral' },
     messages,
   });
-  registrarUso(db, uid, 'pergunta', resp.usage, { modelo: resp.model ?? MODELO, referencia: `op:${op.id}` });
+  registrarUso(db, uid, 'pergunta', resp.usage, { modelo: resp.model ?? modeloDe(db, uid), referencia: `op:${op.id}` });
   checarRecusa(resp);
   const { texto, citacoes } = extrairResposta(resp.content);
   if (!texto) throw httpError(502, 'A IA não devolveu resposta. Tente novamente.');

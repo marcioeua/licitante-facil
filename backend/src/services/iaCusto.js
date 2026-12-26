@@ -9,6 +9,11 @@ export const PRECOS = {
   'claude-sonnet-5-5': { entrada: 2, saida: 10, cacheLeitura: 0.2 },
 };
 const PADRAO = 'claude-opus-5-5';
+/** Modelos que o usuário pode escolher no painel Uso da IA (o primeiro é o padrão). */
+export const MODELOS_ESCOLHA = [
+  { id: 'claude-opus-5-5', nome: 'Claude Opus 5.5', descricao: 'Mais caprichado em editais longos e difíceis' },
+  { id: 'claude-sonnet-5-5', nome: 'Claude Sonnet 5.5', descricao: 'Metade do preço do Opus' },
+];
 export const COTACAO_PADRAO = Number(process.env.DOLAR_REAL ?? 5.5);
 
 /** Custo em US$ de um registro de uso. */
@@ -20,15 +25,17 @@ export function custoUsd(r) {
 }
 
 export function configIA(db, uid) {
-  const c = db.prepare('SELECT limite_mensal_usd, cotacao_dolar FROM ia_config WHERE usuario_id = ?').get(uid);
-  return { limiteMensalUsd: c?.limite_mensal_usd ?? null, cotacaoDolar: c?.cotacao_dolar ?? COTACAO_PADRAO };
+  const c = db.prepare('SELECT limite_mensal_usd, cotacao_dolar, modelo FROM ia_config WHERE usuario_id = ?').get(uid);
+  const modelo = MODELOS_ESCOLHA.some((m) => m.id === c?.modelo) ? c.modelo : null;
+  return { limiteMensalUsd: c?.limite_mensal_usd ?? null, cotacaoDolar: c?.cotacao_dolar ?? COTACAO_PADRAO, modelo };
 }
 
-export function salvarConfigIA(db, uid, { limiteMensalUsd, cotacaoDolar }) {
+export function salvarConfigIA(db, uid, { limiteMensalUsd, cotacaoDolar, modelo }) {
   const atual = configIA(db, uid);
-  db.prepare(`INSERT INTO ia_config (usuario_id, limite_mensal_usd, cotacao_dolar) VALUES (?, ?, ?)
-    ON CONFLICT(usuario_id) DO UPDATE SET limite_mensal_usd = excluded.limite_mensal_usd, cotacao_dolar = excluded.cotacao_dolar`)
-    .run(uid, limiteMensalUsd === undefined ? atual.limiteMensalUsd : limiteMensalUsd, cotacaoDolar ?? atual.cotacaoDolar);
+  const novoModelo = modelo === undefined ? atual.modelo : (MODELOS_ESCOLHA.some((m) => m.id === modelo) ? modelo : null);
+  db.prepare(`INSERT INTO ia_config (usuario_id, limite_mensal_usd, cotacao_dolar, modelo) VALUES (?, ?, ?, ?)
+    ON CONFLICT(usuario_id) DO UPDATE SET limite_mensal_usd = excluded.limite_mensal_usd, cotacao_dolar = excluded.cotacao_dolar, modelo = excluded.modelo`)
+    .run(uid, limiteMensalUsd === undefined ? atual.limiteMensalUsd : limiteMensalUsd, cotacaoDolar ?? atual.cotacaoDolar, novoModelo);
   return configIA(db, uid);
 }
 
@@ -86,6 +93,10 @@ export function painelUso(db, uid, { mes } = {}) {
     hoje: { usd: soma(itens.filter((i) => i.quando.startsWith(hoje))), usos: itens.filter((i) => i.quando.startsWith(hoje)).length },
     totalMes: { usd: totalMes, usos: itens.length },
     mediaPorEdital: leituras.length ? soma(leituras) / leituras.length : null,
+    // Para comparar modelos: custo médio da leitura de edital com cada um (neste mês).
+    editalPorModelo: [...Map.groupBy(leituras, (i) => String(i.modelo ?? PADRAO).replace(/-\d{8}$/, ''))]
+      .map(([modelo, l]) => ({ modelo, nome: MODELOS_ESCOLHA.find((m) => m.id === modelo)?.nome ?? modelo, media: soma(l) / l.length, leituras: l.length })),
+    modelos: MODELOS_ESCOLHA, modeloPadrao: process.env.ANTHROPIC_MODEL ?? PADRAO,
     leiturasEdital: leituras.length,
     usoDoLimite: cfg.limiteMensalUsd ? Math.min(1, gastoDoMesUsd(db, uid) / cfg.limiteMensalUsd) : null,
     porDia, porTipo, itens: itens.slice(0, 200),
