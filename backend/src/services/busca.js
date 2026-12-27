@@ -71,6 +71,17 @@ export function buscarOportunidades(db, filtros = {}, usuarioId = null) {
       params[`cmun${i}`] = nome;
     });
   }
+  // Tipo de órgão (esfera e poder informados pelo PNCP). Registros antigos sem esfera: pelo nome do órgão.
+  const camaraPeloNome = "(o.orgao_nome LIKE '%CAMARA MUNICIPAL%' OR o.orgao_nome LIKE '%CÂMARA MUNICIPAL%')";
+  const TIPOS_ORGAO = {
+    federal: "o.esfera = 'F'",
+    estadual: "o.esfera = 'E'",
+    distrital: "o.esfera = 'D'",
+    prefeitura: `((o.esfera = 'M' AND coalesce(o.poder, 'E') <> 'L') OR (o.esfera IS NULL AND (o.orgao_nome LIKE '%MUNICIPIO%' OR o.orgao_nome LIKE '%MUNICÍPIO%' OR o.orgao_nome LIKE '%PREFEITURA%') AND NOT ${camaraPeloNome}))`,
+    camara: `((o.esfera = 'M' AND o.poder = 'L') OR (o.esfera IS NULL AND ${camaraPeloNome}))`,
+  };
+  const tiposOrgao = lista(filtros.tipoOrgao).filter((t) => TIPOS_ORGAO[t]);
+  if (tiposOrgao.length) where.push(`(${tiposOrgao.map((t) => TIPOS_ORGAO[t]).join(' OR ')})`);
   const mods = lista(filtros.modalidade).map(Number).filter(Number.isFinite);
   if (mods.length) {
     where.push(`o.modalidade_id IN (${mods.map((_, i) => `:m${i}`).join(',')})`);

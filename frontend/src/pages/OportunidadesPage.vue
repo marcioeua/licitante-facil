@@ -21,6 +21,9 @@
         <div class="col-6 col-md-3">
           <ModalidadesSelect v-model="f.modalidade" :options="filtros.modalidades" dense />
         </div>
+        <div class="col-12 col-md-3">
+          <ModalidadesSelect v-model="f.tipoOrgao" :options="TIPOS_ORGAO" dense label="Tipo de órgão" />
+        </div>
         <div class="col-12 col-md-4">
           <CidadesSelect v-model="f.municipio" :ufs="f.uf" dense label="Cidades" />
         </div>
@@ -100,6 +103,7 @@ const f = reactive({
   uf: lista(route.query.uf),
   municipio: lista(route.query.municipio),
   modalidade: lista(route.query.modalidade).map(Number),
+  tipoOrgao: lista(route.query.tipoOrgao),
   valorMin: route.query.valorMin ?? null,
   valorMax: route.query.valorMax ?? null,
   srp: route.query.srp === 'true',
@@ -164,12 +168,20 @@ function limparPeriodo() {
   f.dataDe = null;
   f.dataAte = null;
 }
+// Tipo de órgão, pela esfera e pelo poder que o PNCP informa.
+const TIPOS_ORGAO = [
+  { id: 'prefeitura', nome: 'Prefeituras e órgãos municipais' },
+  { id: 'camara', nome: 'Câmaras municipais' },
+  { id: 'estadual', nome: 'Governo estadual' },
+  { id: 'federal', nome: 'Governo federal' },
+  { id: 'distrital', nome: 'Distrito Federal' },
+];
 const resultado = ref({ total: 0, itens: [], tamanho: 20 });
 const carregando = ref(false);
 const paginas = computed(() => Math.ceil(resultado.value.total / resultado.value.tamanho));
 
 function params() {
-  const p = { ...f, uf: f.uf.join(','), municipio: f.municipio.join(','), modalidade: f.modalidade.join(','),
+  const p = { ...f, uf: f.uf.join(','), municipio: f.municipio.join(','), modalidade: f.modalidade.join(','), tipoOrgao: f.tipoOrgao.join(','),
     dataTipo: f.dataDe || f.dataAte ? f.dataTipo : null };
   return Object.fromEntries(Object.entries(p).filter(([, v]) => v !== '' && v !== null && v !== false));
 }
@@ -185,7 +197,7 @@ async function buscar() {
   }
 }
 
-watch(() => [f.q, f.uf, f.municipio, f.modalidade, f.valorMin, f.valorMax, f.srp, f.ordem, f.tipoObjeto, f.dataTipo, f.dataDe, f.dataAte], () => {
+watch(() => [f.q, f.uf, f.municipio, f.modalidade, f.tipoOrgao, f.valorMin, f.valorMax, f.srp, f.ordem, f.tipoObjeto, f.dataTipo, f.dataDe, f.dataAte], () => {
   if (f.pagina !== 1) f.pagina = 1;
   else buscar();
 }, { deep: true });
