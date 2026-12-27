@@ -28,3 +28,25 @@ test('filtro por tipo de órgão: federal, estadual, distrital, prefeituras e c�
   assert.equal(orgaos('').length, 7, 'sem filtro: todos');
   assert.equal(orgaos('qualquer').length, 7, 'valor desconhecido é ignorado');
 });
+
+test('alerta guarda o tipo de órgão e a prévia respeita o filtro', async () => {
+  const { buildApp } = await import('../src/app.js');
+  const db = openDatabase(':memory:');
+  const reg = (seq, razao, esferaId, poderId) => mapContratacao({ numeroControlePNCP: `A-${seq}`, objetoCompra: 'Aquisição de material de limpeza', modalidadeId: 6, anoCompra: 2026, sequencialCompra: seq,
+    srp: false, dataPublicacaoPncp: '2026-12-01T10:00:00', dataEncerramentoProposta: '2099-01-01T09:00:00',
+    orgaoEntidade: { cnpj: String(seq).padStart(14, '0'), razaoSocial: razao, esferaId, poderId }, unidadeOrgao: { ufSigla: 'PR', municipioNome: 'Curitiba' } });
+  upsertOportunidades(db, [reg(1, 'MUNICIPIO DE CURITIBA', 'M', 'E'), reg(2, 'UNIVERSIDADE FEDERAL DO PARANA', 'F', 'E'), reg(3, 'ESTADO DO PARANA', 'E', 'E')]);
+  const app = await buildApp({ db, serveFrontend: false, ia: null, whatsapp: null, telegram: null });
+  const cookie = (await app.inject({ method: 'POST', url: '/api/auth/cadastro', payload: { nome: 'Teste', email: 'o@e.com', senha: 'senha-segura-1' } })).headers['set-cookie'].split(';')[0];
+  const req = (method, url, payload) => app.inject({ method, url, payload, headers: { cookie } });
+  let r = await req('POST', '/api/alertas', { nome: 'Limpeza prefeituras', palavras: 'limpeza', tipos_orgao: ['prefeitura', 'federal'] });
+  assert.equal(r.statusCode, 201);
+  const alerta = r.json();
+  assert.deepEqual(alerta.tipos_orgao, ['prefeitura', 'federal']);
+  r = await req('GET', `/api/alertas/${alerta.id}/resultados`);
+  assert.deepEqual(r.json().itens.map((o) => o.orgao_nome).sort(), ['MUNICIPIO DE CURITIBA', 'UNIVERSIDADE FEDERAL DO PARANA']);
+  r = await req('PUT', `/api/alertas/${alerta.id}`, { nome: 'Limpeza', palavras: 'limpeza', tipos_orgao: [] });
+  assert.deepEqual(r.json().tipos_orgao, []);
+  assert.equal((await req('GET', `/api/alertas/${alerta.id}/resultados`)).json().itens.length, 3, 'vazio = todos os órgãos');
+  assert.equal((await req('POST', '/api/alertas', { nome: 'X', palavras: 'limpeza', tipos_orgao: ['ong'] })).statusCode, 400);
+});

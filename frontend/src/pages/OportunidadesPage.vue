@@ -88,7 +88,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { api } from 'boot/axios';
 import { useFiltros } from 'stores/filtros';
-import { dataHora } from 'src/format';
+import { TIPOS_ORGAO, dataHora } from 'src/format';
 import OportunidadeCard from 'components/OportunidadeCard.vue';
 import CidadesSelect from 'components/CidadesSelect.vue';
 import ModalidadesSelect from 'components/ModalidadesSelect.vue';
@@ -168,14 +168,6 @@ function limparPeriodo() {
   f.dataDe = null;
   f.dataAte = null;
 }
-// Tipo de órgão, pela esfera e pelo poder que o PNCP informa.
-const TIPOS_ORGAO = [
-  { id: 'prefeitura', nome: 'Prefeituras e órgãos municipais' },
-  { id: 'camara', nome: 'Câmaras municipais' },
-  { id: 'estadual', nome: 'Governo estadual' },
-  { id: 'federal', nome: 'Governo federal' },
-  { id: 'distrital', nome: 'Distrito Federal' },
-];
 const resultado = ref({ total: 0, itens: [], tamanho: 20 });
 const carregando = ref(false);
 const paginas = computed(() => Math.ceil(resultado.value.total / resultado.value.tamanho));
@@ -208,7 +200,7 @@ function salvarAlerta() {
     .onOk(async (nome) => {
       await api.post('/alertas', {
         nome: nome || f.q, palavras: f.q, ufs: f.uf, municipios: f.municipio, modalidades: f.modalidade,
-        valor_min: f.valorMin || null, valor_max: f.valorMax || null, tipo_objeto: f.tipoObjeto || null,
+        valor_min: f.valorMin || null, valor_max: f.valorMax || null, tipo_objeto: f.tipoObjeto || null, tipos_orgao: f.tipoOrgao,
       });
       $q.notify({ type: 'positive', message: 'Alerta criado. As novidades aparecem no Início e o Agente Prospector usa este alerta para achar licitações.' });
     });

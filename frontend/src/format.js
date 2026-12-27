@@ -68,3 +68,12 @@ export const CATEGORIAS_DOC = {
   documentos_socios: 'Documentos dos sócios',
   outros: 'Outros',
 };
+
+/** Tipo de órgão (pela esfera e pelo poder que o PNCP informa): filtro em Oportunidades e nos Alertas. */
+export const TIPOS_ORGAO = [
+  { id: 'prefeitura', nome: 'Prefeituras e órgãos municipais' },
+  { id: 'camara', nome: 'Câmaras municipais' },
+  { id: 'estadual', nome: 'Governo estadual' },
+  { id: 'federal', nome: 'Governo federal' },
+  { id: 'distrital', nome: 'Distrito Federal' },
+];

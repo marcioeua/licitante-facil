@@ -26,7 +26,8 @@
             </div>
             <div class="text-caption text-grey-7 q-mt-xs">
               {{ a.municipios?.length ? a.municipios.map((m) => m.split(':').reverse().join('/')).join(', ') : a.ufs.length ? a.ufs.join(', ') : 'Todo o Brasil' }} ·
-              {{ a.modalidades.length ? `${a.modalidades.length} modalidade(s)` : 'Todas as modalidades' }}
+              {{ a.modalidades.length ? `${a.modalidades.length} modalidade(s)` : 'Todas as modalidades' }} ·
+              {{ a.tipos_orgao?.length ? a.tipos_orgao.map(nomeTipoOrgao).join(', ') : 'Todos os órgãos' }}
               <span v-if="a.valor_min || a.valor_max"> · {{ brl(a.valor_min ?? 0) }} a {{ a.valor_max ? brl(a.valor_max) : 'sem limite' }}</span>
             </div>
           </q-card-section>
@@ -52,6 +53,7 @@
             <q-select v-model="form.ufs" :options="filtros.ufs" multiple use-chips outlined label="Estados (vazio = todos)" />
             <CidadesSelect v-model="form.municipios" :ufs="form.ufs" label="Cidades (vazio = todas)" />
             <ModalidadesSelect v-model="form.modalidades" :options="filtros.modalidades" label="Modalidades (vazio = todas)" />
+            <ModalidadesSelect v-model="form.tipos_orgao" :options="TIPOS_ORGAO" label="Tipo de órgão (vazio = todos)" />
             <q-btn-toggle :model-value="form.tipo_objeto ?? null" spread no-caps unelevated toggle-color="primary" color="grey-2" text-color="grey-9"
               :options="[{ label: 'Produtos e serviços', value: null }, { label: 'Só produtos', value: 'produto' }, { label: 'Só serviços', value: 'servico' }]"
               @update:model-value="(v) => (form.tipo_objeto = v)" />
@@ -89,7 +91,9 @@ import { onMounted, reactive, ref, watch } from 'vue';
 import { useQuasar } from 'quasar';
 import { api } from 'boot/axios';
 import { useFiltros } from 'stores/filtros';
-import { brl } from 'src/format';
+import { TIPOS_ORGAO, brl } from 'src/format';
+
+const nomeTipoOrgao = (id) => TIPOS_ORGAO.find((t) => t.id === id)?.nome ?? id;
 import CidadesSelect from 'components/CidadesSelect.vue';
 import ModalidadesSelect from 'components/ModalidadesSelect.vue';
 
@@ -107,14 +111,14 @@ async function carregar() {
 function abrir(a) {
   Object.keys(form).forEach((k) => delete form[k]);
   Object.assign(form, a
-    ? { ...a, ufs: [...a.ufs], modalidades: [...a.modalidades], municipios: [...(a.municipios ?? [])] }
-    : { nome: '', palavras: '', ufs: [], municipios: [], modalidades: [], valor_min: null, valor_max: null, email_ativo: true, tipo_objeto: null });
+    ? { ...a, ufs: [...a.ufs], modalidades: [...a.modalidades], municipios: [...(a.municipios ?? [])], tipos_orgao: [...(a.tipos_orgao ?? [])] }
+    : { nome: '', palavras: '', ufs: [], municipios: [], modalidades: [], tipos_orgao: [], valor_min: null, valor_max: null, email_ativo: true, tipo_objeto: null });
   dialogo.value = true;
 }
 // Prévia: quantas licitações abertas o alerta acharia hoje (mesma busca usada pelos alertas e pelo Prospector).
 const previa = reactive({ total: null, exemplos: [], carregando: false });
 let espera = null;
-watch(() => [dialogo.value, form.palavras, form.ufs, form.municipios, form.modalidades, form.valor_min, form.valor_max, form.tipo_objeto], () => {
+watch(() => [dialogo.value, form.palavras, form.ufs, form.municipios, form.modalidades, form.tipos_orgao, form.valor_min, form.valor_max, form.tipo_objeto], () => {
   clearTimeout(espera);
   if (!dialogo.value || (form.palavras ?? '').trim().length < 3) { previa.total = null; return; }
   previa.carregando = true;
@@ -122,7 +126,7 @@ watch(() => [dialogo.value, form.palavras, form.ufs, form.municipios, form.modal
     try {
       const { data } = await api.get('/oportunidades', { silencioso: true, params: {
         palavrasOu: form.palavras, uf: (form.ufs ?? []).join(',') || undefined, municipio: (form.municipios ?? []).join(',') || undefined,
-        modalidade: (form.modalidades ?? []).join(',') || undefined, valorMin: form.valor_min || undefined, valorMax: form.valor_max || undefined, tipoObjeto: form.tipo_objeto || undefined,
+        modalidade: (form.modalidades ?? []).join(',') || undefined, valorMin: form.valor_min || undefined, valorMax: form.valor_max || undefined, tipoObjeto: form.tipo_objeto || undefined, tipoOrgao: (form.tipos_orgao ?? []).join(',') || undefined,
         ordem: 'publicacao', tamanho: 3,
       } });
       previa.total = data.total;
@@ -138,7 +142,7 @@ async function salvar(a, fechar = false) {
   const body = {
     nome: a.nome, palavras: a.palavras, ufs: a.ufs, municipios: a.municipios ?? [], modalidades: a.modalidades,
     valor_min: a.valor_min === '' ? null : a.valor_min ?? null, valor_max: a.valor_max === '' ? null : a.valor_max ?? null,
-    email_ativo: a.email_ativo, tipo_objeto: a.tipo_objeto ?? null,
+    email_ativo: a.email_ativo, tipo_objeto: a.tipo_objeto ?? null, tipos_orgao: a.tipos_orgao ?? [],
   };
   if (a.id) await api.put(`/alertas/${a.id}`, body);
   else await api.post('/alertas', body);
